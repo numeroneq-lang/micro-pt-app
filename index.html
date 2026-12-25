@@ -525,61 +525,6 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
-    /* MODAL */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      width: 100%;
-      max-width: 800px;
-      max-height: 86vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 24px 56px rgba(0,0,0,0.65);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .modal-body {
-      padding: 16px 20px;
-      background: #0c0c10;
-      overflow-y: auto;
-      flex: 1;
-    }
-
-    .json-pre {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.74rem;
-      color: #6ee7b7;
-      white-space: pre-wrap;
-      word-break: break-word;
-      line-height: 1.5;
-    }
-
     /* TOAST */
     .toast {
       position: fixed;
@@ -654,7 +599,7 @@
       .subtitle, .drag-hint { display: none; }
       .header { gap: 8px; padding-bottom: 8px; }
       .header-actions { width: 100%; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
-      .mode-btn, #btn-open-json { font-size: 0.76rem; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+      .mode-btn { font-size: 0.76rem; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
       .panel { padding: 12px; }
       .stage-panel { padding: 8px; gap: 8px; }
       .camera-btns { flex-wrap: nowrap; }
@@ -698,7 +643,6 @@
           <button id="btn-mode-gym" class="mode-btn active">Hantlar &amp; Bänk</button>
           <button id="btn-mode-bodyweight" class="mode-btn">Utan redskap</button>
         </div>
-        <button class="btn" id="btn-open-json">JSON-databas</button>
       </div>
     </header>
 
@@ -802,25 +746,6 @@
       </aside>
     </main>
     <p class="offline-status" id="offline-status"></p>
-  </div>
-
-  <!-- JSON MODAL -->
-  <div id="json-modal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <div>
-          <h3 style="font-size:0.96rem; font-weight:700;">JSON-databas (ledsnälla övningar)</h3>
-          <p style="font-size:0.75rem; color:var(--text-muted);">Redo att klistra in i ditt Claude Code-projekt.</p>
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-primary btn-sm" id="btn-copy-json">Kopiera JSON</button>
-          <button class="btn btn-sm" id="btn-close-json">Stäng</button>
-        </div>
-      </div>
-      <div class="modal-body">
-        <pre class="json-pre" id="json-viewer"></pre>
-      </div>
-    </div>
   </div>
 
   <!-- TOAST -->
@@ -1512,30 +1437,6 @@
     });
     document.getElementById('btn-complete-session').addEventListener('click', completeSession);
     document.getElementById('btn-reset-session').addEventListener('click', resetSession);
-
-    // --- JSON MODAL ---
-    const jsonModal = document.getElementById('json-modal');
-    document.getElementById('btn-open-json').addEventListener('click', () => {
-      document.getElementById('json-viewer').textContent = JSON.stringify(EXERCISE_DB, null, 2);
-      jsonModal.classList.add('open');
-    });
-    document.getElementById('btn-close-json').addEventListener('click', () => jsonModal.classList.remove('open'));
-    jsonModal.addEventListener('click', (e) => {
-      if (e.target === jsonModal) jsonModal.classList.remove('open');
-    });
-    document.getElementById('btn-copy-json').addEventListener('click', () => {
-      const ta = document.createElement('textarea');
-      ta.value = JSON.stringify(EXERCISE_DB, null, 2);
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('JSON kopierad till urklipp!');
-      } catch (e) {
-        showToast('Kunde inte kopiera automatiskt.');
-      }
-      document.body.removeChild(ta);
-    });
 
     // --- OFFLINE ---
     // Säg alltid hur det står till, så att offlineläget inte tyst saknas
