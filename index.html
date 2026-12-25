@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="sv" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Micro PT" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <title>5-Min Micro PT — 3D Studio</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #09090b;
+      --bg-elevated: #111115;
+      --card: #16161b;
+      --card-hover: #1d1d24;
+      --border: #27272d;
+      --border-strong: #3a3a44;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --coral: #ff6b6b;
+      --coral-soft: rgba(255, 107, 107, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .dot-live {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.8);
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #202027;
+      border: 1px solid var(--border-strong);
+      color: #d4d4d8;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--card-hover);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn[hidden] {
+      display: none;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: #52525b;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #042f2e;
+      border-color: #34d399;
+    }
+
+    .btn-primary:hover {
+      background: #34d399;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-cam.active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald-border);
+      color: #6ee7b7;
+    }
+
+    .btn-danger-soft {
+      background: rgba(255, 107, 107, 0.1);
+      border-color: rgba(255, 107, 107, 0.35);
+      color: #ff9f9f;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(255, 107, 107, 0.18);
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #d4d4d8;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* 3D STAGE */
+    .stage-panel {
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .camera-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .camera-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 56vh, 560px);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at 50% 35%, #1d202b 0%, #0d0e12 75%);
+    }
+
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #three-canvas:active {
+      cursor: grabbing;
+    }
+
+    .viewport-overlay-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .hud-chip {
+      background: rgba(12, 12, 16, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.74rem;
+      color: #f4f4f5;
+      pointer-events: auto;
+    }
+
+    .hud-legend {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.7rem;
+      color: #d4d4d8;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    /* TEMPO METRONOME */
+    .tempo-box {
+      background: #0f1014;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tempo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .phase-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .phase-ecc { color: var(--coral); }
+    .phase-iso { color: var(--amber); }
+    .phase-con { color: var(--emerald); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #23232b;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width 0.08s linear;
+    }
+
+    .progress-ecc { background: var(--coral); }
+    .progress-iso { background: var(--amber); }
+
+    /* RIGHT COLUMN */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-digits {
+      font-size: 2.15rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .timer-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-left: 8px;
+    }
+
+    /* EXERCISE SELECTOR */
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ex-card {
+      background: #121216;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .ex-card:hover {
+      background: #18181f;
+      border-color: var(--border-strong);
+    }
+
+    .ex-card.active {
+      background: #191d24;
+      border-color: var(--emerald-border);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.22);
+    }
+
+    .ex-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ex-name {
+      font-size: 0.94rem;
+      font-weight: 650;
+    }
+
+    .ex-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ex-sets {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+
+    /* AI PT CUES */
+    .cues-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cues-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #e4e4e7;
+    }
+
+    .cue-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-primary {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--coral-soft);
+      color: #ffa8a8;
+      border: 1px solid rgba(255, 107, 107, 0.35);
+    }
+
+    .tag-secondary {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 800px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 56px rgba(0,0,0,0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      background: #0c0c10;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .json-pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: #6ee7b7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: #23232b;
+      border: 1px solid #3f3f4a;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* ---- ANPASSNING FÖR PEKSKÄRM, SURFPLATTA OCH MOBIL ---- */
+    .app-container {
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-top: max(18px, env(safe-area-inset-top));
+    }
+    .offline-status {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-align: center;
+    }
+    .btn, .mode-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* Stora träffytor för fingrar */
+    @media (pointer: coarse) {
+      .btn, .btn-sm, .mode-btn { min-height: 44px; padding-left: 14px; padding-right: 14px; font-size: 0.85rem; }
+      .drag-hint { display: none; }
+    }
+    /* Surfplatta (och liggande mobil): figuren till vänster, följer med när listan rullas */
+    @media (min-width: 760px) and (max-width: 1020px), (orientation: landscape) and (max-height: 560px) and (min-width: 640px) {
+      .workspace { grid-template-columns: 1.3fr 1fr; gap: 12px; }
+      .stage-panel { position: sticky; top: 8px; }
+      .viewport-wrap { height: clamp(260px, 62vh, 620px); }
+    }
+    /* Stående surfplatta under 760 px hamnar i mobilens enspaltsläge */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .app-container { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); }
+      .header { padding-bottom: 6px; flex-wrap: nowrap; }
+      .subtitle, .drag-hint, #tempo-badge { display: none; }
+      h1 { font-size: 0.95rem; white-space: nowrap; }
+      #sessions-badge { display: none; }
+      .header-actions { flex-wrap: nowrap; }
+      .header .btn, .header .mode-btn { min-height: 34px; padding: 4px 9px; font-size: 0.72rem; white-space: nowrap; }
+      .stage-panel { padding: 6px; gap: 6px; top: 4px; }
+      .camera-bar { flex-wrap: nowrap; }
+      .camera-bar .btn { min-height: 32px; padding: 4px 8px; font-size: 0.72rem; white-space: nowrap; }
+      .camera-btns { flex-wrap: nowrap; }
+      .tempo-box { padding: 6px 10px; gap: 4px; }
+      .viewport-wrap { height: calc(100vh - 180px); min-height: 170px; }
+      .hud-chip { padding: 3px 8px; }
+    }
+    /* Stående mobil: figuren överst, timern alltid nåbar längst ner */
+    @media (max-width: 759px) and (orientation: portrait) {
+      .app-container { gap: 10px; padding-top: max(10px, env(safe-area-inset-top)); padding-left: 10px; padding-right: 10px;
+        padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+      .workspace { gap: 10px; grid-template-columns: minmax(0, 1fr); }
+      h1 { font-size: 1.05rem; }
+      .subtitle, .drag-hint { display: none; }
+      .header { gap: 8px; padding-bottom: 8px; }
+      .header-actions { width: 100%; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+      .mode-btn, #btn-open-json { font-size: 0.76rem; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+      .panel { padding: 12px; }
+      .stage-panel { padding: 8px; gap: 8px; }
+      .camera-btns { flex-wrap: nowrap; }
+      .camera-btns .btn { padding-left: 8px; padding-right: 8px; font-size: 0.76rem; white-space: nowrap; }
+      .viewport-wrap { height: clamp(260px, 42vh, 480px); }
+      .hud-chip { padding: 5px 8px; }
+      .hud-legend { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .tempo-box { padding: 10px; }
+      #tempo-badge { display: none; }
+      .session-panel {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        border-radius: 18px 18px 0 0; border-width: 1px 0 0; gap: 8px;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.55);
+      }
+      .session-panel .panel-title { display: none; }
+      .session-panel .panel-header > div:last-child { width: 100%; flex-wrap: nowrap !important; }
+      .session-panel .panel-header .btn { flex: 1; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+      .session-panel #btn-start-session { flex: 2; }
+      .session-panel .timer-row { order: -1; align-items: center; }
+      .session-panel .timer-digits { font-size: 1.8rem; }
+      .toast { left: 12px; right: 12px; bottom: calc(180px + env(safe-area-inset-bottom)); text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-row">
+          <span class="dot-live"></span>
+          <h1>5-Min Micro PT — 3D Studio</h1>
+          <span class="badge badge-emerald" id="sessions-badge">0 pass genomförda</span>
+        </div>
+        <p class="subtitle">Anatomisk 3D-figur · Snurra 360° · Muskelpuls i takt med tempot</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-toggle" role="group" aria-label="Välj träningsläge">
+          <button id="btn-mode-gym" class="mode-btn active">Hantlar &amp; Bänk</button>
+          <button id="btn-mode-bodyweight" class="mode-btn">Utan redskap</button>
+        </div>
+        <button class="btn" id="btn-open-json">JSON-databas</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3D WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT: INTERACTIVE 3D STUDIO -->
+      <section class="panel stage-panel">
+        <div class="camera-bar">
+          <div class="camera-btns" role="group" aria-label="Kameravyer">
+            <button class="btn btn-sm btn-cam active" data-cam="threeQuarter">3/4-vy</button>
+            <button class="btn btn-sm btn-cam" data-cam="side">Sida</button>
+            <button class="btn btn-sm btn-cam" data-cam="front">Fram</button>
+            <button class="btn btn-sm btn-cam" data-cam="top">Ovanifrån</button>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="drag-hint" style="font-size:0.72rem; color:var(--text-dim);">Dra för 360° · Scrolla för zoom</span>
+            <button class="btn btn-primary btn-sm" id="btn-tempo-toggle">Pausa 3D</button>
+          </div>
+        </div>
+
+        <div class="viewport-wrap" id="viewport-wrap">
+          <canvas id="three-canvas"></canvas>
+
+          <div class="viewport-overlay-top">
+            <div class="hud-chip">
+              <div style="font-weight:700; font-size:0.86rem;" id="hud-ex-name">Neutral hantelpress på bänk</div>
+              <div style="color:var(--text-muted); font-size:0.7rem;" id="hud-ex-meta">2 set × 8–10 · Tempo 3-1-2</div>
+            </div>
+            <div class="hud-chip hud-legend">
+              <span><span class="legend-dot" style="background:var(--coral);"></span>Primär</span>
+              <span><span class="legend-dot" style="background:var(--amber);"></span>Stabilisator</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TEMPO METRONOME BAR -->
+        <div class="tempo-box">
+          <div class="tempo-top">
+            <span id="phase-indicator" class="phase-text phase-ecc">Bromsa ner — 3s</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge" id="tempo-badge">3s ner · 1s paus · 2s upp</span>
+              <span style="font-size:0.76rem; color:var(--text-muted); font-variant-numeric:tabular-nums;" id="rep-counter">Rep 1</span>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill progress-ecc" id="phase-progress" style="width:0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: CONTROLS, EXERCISES & AI PT -->
+      <aside class="side-col">
+        <!-- 5-MIN SESSION TIMER -->
+        <section class="panel session-panel">
+          <div class="panel-header">
+            <div class="panel-title">5-Minuterspass</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btn-start-session">Starta dagens 5 min</button>
+              <button class="btn btn-sm" id="btn-skip" hidden>Nästa</button>
+              <button class="btn btn-sm" id="btn-complete-session">Klar</button>
+              <button class="btn btn-sm" id="btn-reset-session">Nollställ</button>
+            </div>
+          </div>
+          <div class="timer-row">
+            <div style="display:flex; align-items:baseline;">
+              <span class="timer-digits" id="timer-display">05:00</span>
+              <span class="timer-status" id="timer-phase">Redo</span>
+            </div>
+            <button class="btn btn-sm" id="btn-sound">Ljud på</button>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="timer-progress" style="width:100%"></div>
+          </div>
+        </section>
+
+        <!-- EXERCISE SELECTOR -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Dagens övningar</div>
+            <button class="btn btn-sm" id="btn-reshuffle">Byt pass</button>
+          </div>
+          <div class="exercise-list" id="exercise-list"></div>
+        </section>
+
+        <!-- AI PT PANEL -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title"><span style="color:var(--emerald)">✦</span> AI PT · Form cues &amp; Anatomi</div>
+            <span class="badge" id="joint-badge">Axel</span>
+          </div>
+
+          <div class="tag-row" id="muscle-tags"></div>
+
+          <ul class="cues-list" id="cues-list"></ul>
+
+          <div style="padding-top:8px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:0.72rem; color:var(--text-muted);" id="anatomy-note"></span>
+            <button class="btn btn-sm btn-danger-soft" id="btn-swap-exercise">Kändes det obekvämt? Byt övning</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <p class="offline-status" id="offline-status"></p>
+  </div>
+
+  <!-- JSON MODAL -->
+  <div id="json-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:0.96rem; font-weight:700;">JSON-databas (ledsnälla övningar)</h3>
+          <p style="font-size:0.75rem; color:var(--text-muted);">Redo att klistra in i ditt Claude Code-projekt.</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btn-copy-json">Kopiera JSON</button>
+          <button class="btn btn-sm" id="btn-close-json">Stäng</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre class="json-pre" id="json-viewer"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script src="js/db.js"></script>
+  <script src="js/poses.js"></script>
+  <script src="js/figure.js"></script>
+  <script src="js/session.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+    const { EXERCISES: EXERCISE_DB, MUSCLE_LABELS, findAlternative } = window.DB;
+
+    const STORAGE_KEY = 'micropt_3d_studio_v1';
+    let state = {
+      mode: 'gym',
+      activeWorkoutIds: ['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'],
+      selectedId: 'db-bench-press',
+      completedSessions: 0
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) state = { ...state, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    if (!state.activeWorkoutIds.every(id => window.DB.byId(id))) state.activeWorkoutIds = ['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'];
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getEx(id) {
+      return EXERCISE_DB.find(e => e.id === id) || EXERCISE_DB[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // --- THREE.JS 3D STUDIO SETUP ---
+    const canvas = document.getElementById('three-canvas');
+    const wrap = document.getElementById('viewport-wrap');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog('#0e0f14', 5.5, 13);
+
+    const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 40);
+    camera.position.set(2.3, 1.85, 2.7);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 0.9, 0);
+    controls.minDistance = 1.6;
+    controls.maxDistance = 6.5;
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+
+    // Ljus
+    const ambientLight = new THREE.AmbientLight('#b8c1d1', 0.65);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight('#dce7ff', '#18181f', 0.55);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight('#ffffff', 1.55);
+    dirLight.position.set(3.2, 5.2, 3.6);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 0.5;
+    dirLight.shadow.camera.far = 14;
+    dirLight.shadow.camera.left = -3;
+    dirLight.shadow.camera.right = 3;
+    dirLight.shadow.camera.top = 3;
+    dirLight.shadow.camera.bottom = -3;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight('#38bdf8', 0.55);
+    rimLight.position.set(-3, 2.5, -2.5);
+    scene.add(rimLight);
+
+    // Golv & diskret rutnät
+    const floorGeo = new THREE.CircleGeometry(7, 48);
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: '#13141a',
+      roughness: 0.85,
+      metalness: 0.12
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(8, 16, '#2e323f', '#1d2029');
+    grid.position.y = 0.002;
+    scene.add(grid);
+
+    // --- 3D-REKVISITA: TRÄNINGSBÄNK ---
+    const benchPadMat = new THREE.MeshStandardMaterial({ color: '#1f2937', roughness: 0.68, metalness: 0.1 });
+    const benchMetalMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.4, metalness: 0.65 });
+    const BENCH_TOP = window.Poses.BENCH_TOP;
+
+    function createBench(width, length) {
+      const g = new THREE.Group();
+      const pad = new THREE.Mesh(new RoundedBoxGeometry(width, 0.08, length, 3, 0.03), benchPadMat);
+      pad.position.y = BENCH_TOP - 0.04;
+      pad.castShadow = pad.receiveShadow = true;
+      g.add(pad);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, length * 0.82), benchMetalMat);
+      rail.position.y = BENCH_TOP - 0.105;
+      g.add(rail);
+      [-1, 1].forEach(end => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, BENCH_TOP - 0.1, 0.06), benchMetalMat);
+        post.position.set(0, (BENCH_TOP - 0.1) / 2, end * length * 0.38);
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.035, 0.07), benchMetalMat);
+        foot.position.set(0, 0.018, end * length * 0.38);
+        post.castShadow = foot.castShadow = true;
+        g.add(post, foot);
+      });
+      scene.add(g);
+      return g;
+    }
+
+    // En bänk per uppställning: liggande, rodd, stol (tvärs bakom) och lutad armhävning (tvärs framför)
+    const flat = createBench(0.30, 1.20);
+    flat.position.z = -0.22;
+    const row = createBench(0.30, 1.25);
+    row.position.set(0.22, 0, 0.02);
+    const seat = createBench(0.34, 1.10);
+    seat.position.z = -0.36;
+    seat.rotation.y = Math.PI / 2;
+    const incline = createBench(0.30, 1.10);
+    incline.position.z = 0.43;
+    incline.rotation.y = Math.PI / 2;
+    const BENCHES = { flat, row, seat, incline };
+
+    // --- 3D-REKVISITA: HANTLAR (greppet längs lokala x-axeln) ---
+    function createDumbbell() {
+      const g = new THREE.Group();
+      const steel = new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.8, roughness: 0.25 });
+      const iron = new THREE.MeshStandardMaterial({ color: '#202228', roughness: 0.5, metalness: 0.45 });
+      const part = (r, h, x, mat, seg = 24) => {
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat);
+        m.rotation.z = Math.PI / 2;
+        m.position.x = x;
+        m.castShadow = true;
+        g.add(m);
+      };
+      part(0.015, 0.20, 0, steel);
+      [-1, 1].forEach(s => {
+        part(0.062, 0.026, s * 0.083, iron, 6);
+        part(0.050, 0.020, s * 0.107, iron, 6);
+        part(0.020, 0.008, s * 0.121, steel);
+      });
+      scene.add(g);
+      return g;
+    }
+    const dumbbellL = createDumbbell();
+    const dumbbellR = createDumbbell();
+
+    // --- ANATOMISK 3D-FIGUR ---
+    const figure = window.Figure.createFigure(THREE);
+    scene.add(figure.object);
+
+    const vec = a => new THREE.Vector3(...a);
+    const X_AXIS = new THREE.Vector3(1, 0, 0);
+
+    function placeDumbbell(mesh, arm) {
+      // Handtaget går genom knytnäven, längs tummens riktning
+      mesh.position.copy(vec(arm.grip));
+      mesh.quaternion.setFromUnitVectors(X_AXIS, vec(arm.thumb));
+    }
+
+    /* c: 0 = nedbromsat läge, 1 = lyft läge. mirrored = vänster sida arbetar */
+    function applyExercisePose(ex, c, mirrored) {
+      let pose = window.Poses.POSES[ex.anim](c);
+      if (mirrored) pose = window.Poses.mirror(pose);
+      row.position.x = mirrored ? -0.22 : 0.22;
+      figure.setPose(pose);
+      Object.entries(BENCHES).forEach(([name, g]) => { g.visible = ex.bench === name; });
+
+      const single = ex.dumbbells === 'right';
+      dumbbellL.visible = ex.dumbbells === 'both' || ex.dumbbells === 'goblet' || (single && mirrored);
+      dumbbellR.visible = ex.dumbbells === 'both' || (single && !mirrored);
+      if (ex.dumbbells === 'goblet') {
+        // En hantel, stående, hållen under övre viktskivan med båda händerna
+        const l = vec(pose.armL.grip), r = vec(pose.armR.grip);
+        dumbbellL.position.copy(l).add(r).multiplyScalar(0.5);
+        dumbbellL.position.y -= 0.035;
+        dumbbellL.quaternion.setFromUnitVectors(X_AXIS, vec(pose.torso.up2));
+      } else {
+        if (dumbbellL.visible) placeDumbbell(dumbbellL, pose.armL);
+        if (dumbbellR.visible) placeDumbbell(dumbbellR, pose.armR);
+      }
+    }
+
+    // --- CAMERA PRESETS ---
+    const CAMERA_PRESETS = {
+      threeQuarter: { pos: [2.05, 1.65, 2.3], target: [0, 0.80, 0] },
+      side: { pos: [3.0, 1.0, -0.05], target: [0, 0.72, -0.05] },
+      front: { pos: [0.02, 1.15, 3.0], target: [0, 0.80, 0] },
+      top: { pos: [0.02, 3.6, 0.45], target: [0, 0.4, 0] }
+    };
+    const LOW = ['bench-press', 'glute-bridge'];
+    let currentCam = 'threeQuarter';
+    let targetCamPos = null;
+    let targetLookAt = null;
+
+    function aimCamera(name, instant) {
+      currentCam = name;
+      const preset = CAMERA_PRESETS[name];
+      const drop = LOW.includes(getEx(state.selectedId).anim) && name !== 'top' ? 0.25 : 0;
+      targetCamPos = new THREE.Vector3(...preset.pos);
+      targetLookAt = new THREE.Vector3(...preset.target);
+      targetCamPos.y -= drop * 0.5;
+      targetLookAt.y -= drop;
+      if (instant) {
+        camera.position.copy(targetCamPos);
+        controls.target.copy(targetLookAt);
+      }
+    }
+
+    document.querySelectorAll('.btn-cam').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn-cam').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        aimCamera(btn.dataset.cam);
+      });
+    });
+
+    controls.addEventListener('start', () => {
+      targetCamPos = null;
+      targetLookAt = null;
+    });
+
+    function resizeRenderer() {
+      const w = wrap.clientWidth;
+      const h = wrap.clientHeight;
+      if (w === 0 || h === 0) return;
+      camera.aspect = w / h;
+      // Smalare vy än 1,25:1 -> vidga synfältet så att hela kroppen och bänken får plats
+      const half = Math.tan(THREE.MathUtils.degToRad(19));
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(half * Math.max(1, 1.2 / camera.aspect)));
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    new ResizeObserver(resizeRenderer).observe(wrap);
+    resizeRenderer();
+
+    // --- TEMPO ENGINE & RENDER LOOP ---
+    let tempoRunning = true;
+    let tempoElapsed = 0;
+    let repCount = 1;
+    let lastTs = null;
+
+    function resetTempo() {
+      tempoElapsed = 0;
+      repCount = 1;
+    }
+
+    /*
+     * Ordningen beror på var pausen ligger:
+     *  pausa nedbromsad: bromsa -> paus -> lyft
+     *  pausa i toppen:   lyft   -> paus -> bromsa
+     */
+    function phasesFor(ex) {
+      const [ecc, iso, con] = ex.tempo;
+      const lower = { kind: 'ecc', sec: ecc, from: 1, to: 0, label: 'Bromsa ner' };
+      const lift = { kind: 'con', sec: con, from: 0, to: 1, label: 'Lyft kontrollerat' };
+      const top = ex.pauseAt === 'contracted';
+      const pause = { kind: 'iso', sec: iso, from: top ? 1 : 0, to: top ? 1 : 0, label: top ? 'Paus i toppen' : 'Paus i botten' };
+      return top ? [lift, pause, lower] : [lower, pause, lift];
+    }
+
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      const ex = getEx(state.selectedId);
+      const ind = document.getElementById('phase-indicator');
+      const bar = document.getElementById('phase-progress');
+      const counter = document.getElementById('rep-counter');
+      const phases = phasesFor(ex);
+      // I ett guidat pass styr passklockan tempot; statisk övning hålls hela arbetstiden
+      const live = sessionActive() ? Session.at(sessionElapsed()) : null;
+      const hold = ex.hold && live ? Session.WORK : ex.hold;
+      const total = hold || phases.reduce((s, p) => s + p.sec, 0);
+      const mirrored = !!live && live.round === 1 && ex.dumbbells === 'right';
+
+      if (live) {
+        tempoElapsed = live.intoWork % total;
+        repCount = Math.floor(live.intoWork / total) + 1;
+      } else if (tempoRunning) {
+        tempoElapsed += dt;
+        if (tempoElapsed >= total) {
+          tempoElapsed -= total;
+          repCount++;
+        }
+      }
+
+      let c, pulse, phaseClass, barClass, label, progress;
+      if (ex.hold) {
+        // Statisk övning: håll still och andas
+        c = (tempoElapsed % 6) / 6;
+        pulse = 0.65 + 0.35 * Math.sin(c * Math.PI * 2);
+        phaseClass = 'phase-iso';
+        barClass = 'progress-iso';
+        label = `Håll och andas — ${Math.ceil(total - tempoElapsed)}s`;
+        progress = tempoElapsed / total;
+        counter.textContent = `Håll ${repCount}`;
+      } else {
+        let t = tempoElapsed, i = 0;
+        while (i < phases.length - 1 && t >= phases[i].sec) t -= phases[i++].sec;
+        const ph = phases[i];
+        progress = Math.min(1, t / ph.sec);
+        c = ph.from + (ph.to - ph.from) * easeInOut(progress);
+        pulse = ph.kind === 'iso' ? 1 : ph.kind === 'ecc' ? 0.45 + (1 - c) * 0.3 : 0.45 + c * 0.55;
+        phaseClass = `phase-${ph.kind}`;
+        barClass = ph.kind === 'con' ? '' : `progress-${ph.kind}`;
+        label = `${ph.label} — ${Math.ceil(ph.sec - t)}s`;
+        counter.textContent = live ? `Rep ${repCount} av ${Session.WORK / total}` : `Rep ${repCount}`;
+      }
+
+      if (live) {
+        const where = `Set ${live.round + 1}/${Session.ROUNDS}`;
+        const side = ex.dumbbells === 'right' ? (mirrored ? ' · vänster arm' : ' · höger arm') : '';
+        if (live.phase === 'prep') {
+          label = `Gör dig redo — ${Math.ceil(live.left)}s`;
+          phaseClass = 'phase-iso';
+          barClass = 'progress-iso';
+          progress = 1 - live.left / Session.PREP;
+          counter.textContent = where + side;
+        } else {
+          counter.textContent = `${where} · ${ex.hold ? Math.ceil(live.left) + 's kvar' : counter.textContent}${side}`;
+        }
+      }
+
+      ind.textContent = label;
+      ind.className = `phase-text ${phaseClass}`;
+      bar.className = `progress-fill ${barClass}`;
+      bar.style.width = `${progress * 100}%`;
+
+      applyExercisePose(ex, c, mirrored);
+      const sided = list => mirrored ? list.map(m => m.replace(':R', ':L')) : list;
+      figure.setMuscles(sided(ex.primary), sided(ex.secondary), pulse);
+
+      if (targetCamPos && targetLookAt) {
+        camera.position.lerp(targetCamPos, 0.08);
+        controls.target.lerp(targetLookAt, 0.08);
+        if (camera.position.distanceTo(targetCamPos) < 0.02) {
+          targetCamPos = null;
+          targetLookAt = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    // --- UI RENDERING ---
+    /* I passets andra varv görs enarmsövningen med vänster arm: byt sida även i texterna */
+    function shownExercise() {
+      const ex = getEx(state.selectedId);
+      const live = sessionActive() ? Session.at(sessionElapsed()) : null;
+      if (!live || live.round !== 1 || ex.dumbbells !== 'right') return ex;
+      const swap = text => text.replace(/höger|vänster|Höger|Vänster/g, w =>
+        ({ höger: 'vänster', vänster: 'höger', Höger: 'Vänster', Vänster: 'Höger' })[w]);
+      const side = list => list.map(m => m.replace(':R', ':L'));
+      return { ...ex, cues: ex.cues.map(swap), primary: side(ex.primary), secondary: side(ex.secondary),
+        note: 'Stärker rygg och skulderblad med bänken som avlastning. Nu vänster arm.' };
+    }
+
+    function renderAll() {
+      document.getElementById('btn-mode-gym').className = 'mode-btn' + (state.mode === 'gym' ? ' active' : '');
+      document.getElementById('btn-mode-bodyweight').className = 'mode-btn' + (state.mode === 'bodyweight' ? ' active' : '');
+      document.getElementById('sessions-badge').textContent = `${state.completedSessions} pass genomförda`;
+
+      const ex = shownExercise();
+      const live = sessionActive() ? Session.at(sessionElapsed()) : null;
+      document.getElementById('hud-ex-name').textContent = ex.name;
+      document.getElementById('hud-ex-meta').textContent = live
+        ? `Set ${live.round + 1} av ${Session.ROUNDS} · ${ex.hold ? Session.WORK + ' sek' : Session.WORK / ex.tempo.reduce((a, b) => a + b) + ' repetitioner'} · Tempo ${ex.tempo.join('-')}`
+        : `${ex.sets} set × ${ex.reps} · Tempo ${ex.tempo.join('-')}`;
+      document.getElementById('tempo-badge').textContent = ex.hold ? `Håll ${ex.reps}` : `${ex.tempo[0]}s ner · ${ex.tempo[1]}s paus · ${ex.tempo[2]}s upp`;
+      document.getElementById('joint-badge').textContent = ex.jointTag;
+      document.getElementById('anatomy-note').textContent = ex.note;
+
+      // Form cues
+      document.getElementById('cues-list').innerHTML = ex.cues
+        .map((c, i) => `<li><span class="cue-num">${i + 1}</span><span>${c}</span></li>`)
+        .join('');
+
+      // Muskel-taggar
+      const label = m => {
+        const [name, side] = m.split(':');
+        return MUSCLE_LABELS[name] + (side ? (side === 'R' ? ' (höger)' : ' (vänster)') : '');
+      };
+      document.getElementById('muscle-tags').innerHTML = [
+        ...ex.primary.map(m => `<span class="tag-primary">${label(m)}</span>`),
+        ...ex.secondary.map(m => `<span class="tag-secondary">${label(m)}</span>`)
+      ].join('');
+
+      aimCamera(currentCam);
+
+      // Övningslista
+      const listEl = document.getElementById('exercise-list');
+      listEl.innerHTML = '';
+      state.activeWorkoutIds.forEach((id, idx) => {
+        const item = getEx(id);
+        const card = document.createElement('div');
+        card.className = 'ex-card' + (item.id === state.selectedId ? ' active' : '');
+        card.innerHTML = `
+          <div class="ex-card-top">
+            <div>
+              <div class="ex-name">${idx + 1}. ${item.name}</div>
+              <div class="ex-meta">${item.jointTag} · Tempo ${item.tempo.join('-')}</div>
+            </div>
+            <div class="ex-sets">${item.sets} × ${item.reps}</div>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          if (sessionActive()) {
+            showToast('Passet styr övningen. Tryck Nästa eller Nollställ.');
+            return;
+          }
+          state.selectedId = item.id;
+          resetTempo();
+          saveState();
+          renderAll();
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    // --- EVENT LISTENERS ---
+    document.getElementById('btn-mode-gym').addEventListener('click', () => {
+      resetSession();
+      state.mode = 'gym';
+      state.activeWorkoutIds = ['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'];
+      state.selectedId = state.activeWorkoutIds[0];
+      resetTempo();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btn-mode-bodyweight').addEventListener('click', () => {
+      resetSession();
+      state.mode = 'bodyweight';
+      state.activeWorkoutIds = ['bw-chair-squat', 'bw-bench-pushup', 'bw-glute-bridge'];
+      state.selectedId = state.activeWorkoutIds[0];
+      resetTempo();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('btn-reshuffle').addEventListener('click', () => {
+      resetSession();
+      const pool = EXERCISE_DB.filter(e => e.mode === state.mode);
+      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+      state.activeWorkoutIds = picked.map(e => e.id);
+      state.selectedId = state.activeWorkoutIds[0];
+      resetTempo();
+      saveState();
+      renderAll();
+      showToast('Nytt 5-minuterspass laddat');
+    });
+
+    // Övningar som gjort ont föreslås inte igen förrän sidan laddas om
+    const rejected = [];
+
+    document.getElementById('btn-swap-exercise').addEventListener('click', () => {
+      const cur = getEx(state.selectedId);
+      rejected.push(cur.id);
+      const found = findAlternative(cur.id, state.activeWorkoutIds, rejected);
+      if (!found) {
+        showToast('Ingen skonsammare övning kvar. Vila den här delen i dag.');
+        return;
+      }
+      const alt = found.exercise;
+      state.activeWorkoutIds = state.activeWorkoutIds.map(id => id === cur.id ? alt.id : id);
+      state.selectedId = alt.id;
+      resetTempo();
+      // ny övning mitt i passet: börja setet om med förberedelsetid
+      if (sessionActive()) seek(Session.at(sessionElapsed()).block * Session.BLOCK);
+      saveState();
+      renderAll();
+      showToast(found.sameMuscle
+        ? `Skonsammare för samma muskler: ${alt.name}`
+        : `Vila det som kändes. Byter till: ${alt.name}`);
+    });
+
+    document.getElementById('btn-tempo-toggle').addEventListener('click', () => {
+      if (sessionActive()) {
+        toggleSession();
+        return;
+      }
+      tempoRunning = !tempoRunning;
+      updateTimerUI();
+    });
+
+    // --- GUIDAT 5-MINUTERSPASS ---
+    // Tiden räknas från klockan, så den går rätt även om skärmen släckts eller fliken legat i bakgrunden
+    var banked = 0;          // sekunder före senaste paus
+    var startedAt = null;    // null = går inte
+    let ticker = null;
+    let lastCue = '';
+    let soundOn = true;
+    let audio = null;
+    let wakeLock = null;
+
+    function sessionElapsed() {
+      return banked + (startedAt === null ? 0 : (clock() - startedAt) / 1000);
+    }
+    function sessionActive() {
+      return startedAt !== null || banked > 0;
+    }
+    const clock = () => Date.now();
+
+    function beep(freq, length = 0.12) {
+      if (!soundOn || !audio) return;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.18, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + length);
+      osc.connect(gain).connect(audio.destination);
+      osc.start();
+      osc.stop(audio.currentTime + length);
+    }
+
+    async function keepAwake(on) {
+      try {
+        if (on && !wakeLock) {
+          if (!navigator.wakeLock) throw new Error('stöds inte här');
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => { wakeLock = null; });
+        } else if (!on && wakeLock) {
+          await wakeLock.release();
+        }
+      } catch (e) {
+        console.warn('Kan inte hålla skärmen tänd:', e.message);
+        showToast('Skärmen kan slockna under passet. Stäng av autolåset om det stör.');
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && startedAt !== null) keepAwake(true);
+    });
+
+    function updateTimerUI() {
+      const running = startedAt !== null;
+      const left = Math.ceil(Session.TOTAL - sessionElapsed());
+      const m = String(Math.floor(left / 60)).padStart(2, '0');
+      const s = String(left % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+      document.getElementById('timer-progress').style.width = `${(left / Session.TOTAL) * 100}%`;
+      document.getElementById('btn-start-session').textContent = running ? 'Pausa' : sessionActive() ? 'Fortsätt' : 'Starta dagens 5 min';
+      document.getElementById('btn-skip').hidden = !sessionActive();
+      document.getElementById('btn-tempo-toggle').textContent = sessionActive()
+        ? (running ? 'Pausa passet' : 'Fortsätt passet')
+        : (tempoRunning ? 'Pausa 3D' : 'Starta 3D');
+      const status = document.getElementById('timer-phase');
+      if (sessionActive()) {
+        const at = Session.at(sessionElapsed());
+        status.textContent = running ? `Övning ${at.exercise + 1}/${Session.EXERCISES} · set ${at.round + 1}` : 'Pausad';
+      } else if (status.textContent !== 'Klar!') {
+        status.textContent = 'Redo';
+      }
+    }
+
+    function tick() {
+      if (!sessionActive()) return;
+      const at = Session.at(sessionElapsed());
+      if (at.done) {
+        completeSession();
+        return;
+      }
+      const id = state.activeWorkoutIds[at.exercise];
+      if (state.selectedId !== id || at.block !== tick.shownBlock) {
+        state.selectedId = id;
+        tick.shownBlock = at.block;
+        renderAll();
+      }
+      // Ljud: hög ton när setet börjar, låg när det är dags att byta, tre tickar före start
+      const cue = `${at.block}:${at.phase}`;
+      if (cue !== lastCue) {
+        lastCue = cue;
+        beep(at.phase === 'work' ? 880 : 440, 0.35);
+      } else if (at.phase === 'prep' && at.left <= 3) {
+        const count = `${cue}:${Math.ceil(at.left)}`;
+        if (count !== tick.lastCount) {
+          tick.lastCount = count;
+          beep(620);
+        }
+      }
+      updateTimerUI();
+    }
+
+    function toggleSession() {
+      if (startedAt !== null) {
+        banked = sessionElapsed();
+        startedAt = null;
+        clearInterval(ticker);
+        keepAwake(false);
+      } else {
+        const fresh = !sessionActive();
+        startedAt = clock();
+        ticker = setInterval(tick, 100);
+        keepAwake(true);
+        if (fresh) {
+          lastCue = '';
+          document.getElementById('viewport-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+      tick();
+      updateTimerUI();
+    }
+
+    function seek(seconds) {
+      banked = seconds;
+      if (startedAt !== null) startedAt = clock();
+      lastCue = '';
+    }
+
+    function resetSession() {
+      clearInterval(ticker);
+      startedAt = null;
+      banked = 0;
+      tempoRunning = true;
+      resetTempo();
+      keepAwake(false);
+      tick.shownBlock = null;
+      renderAll();
+      document.getElementById('timer-phase').textContent = 'Redo';
+      updateTimerUI();
+    }
+
+    function completeSession() {
+      resetSession();
+      state.completedSessions += 1;
+      saveState();
+      beep(880, 0.6);
+      document.getElementById('timer-phase').textContent = 'Klar!';
+      document.getElementById('sessions-badge').textContent = `${state.completedSessions} pass genomförda`;
+      showToast(`Pass #${state.completedSessions} sparat!`);
+    }
+
+    document.getElementById('btn-start-session').addEventListener('click', () => {
+      // Ljud får bara startas av ett klick
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      audio.resume();
+      toggleSession();
+    });
+    document.getElementById('btn-skip').addEventListener('click', () => {
+      seek((Session.at(sessionElapsed()).block + 1) * Session.BLOCK);
+      tick();
+    });
+    document.getElementById('btn-sound').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? 'Ljud på' : 'Ljud av';
+    });
+    document.getElementById('btn-complete-session').addEventListener('click', completeSession);
+    document.getElementById('btn-reset-session').addEventListener('click', resetSession);
+
+    // --- JSON MODAL ---
+    const jsonModal = document.getElementById('json-modal');
+    document.getElementById('btn-open-json').addEventListener('click', () => {
+      document.getElementById('json-viewer').textContent = JSON.stringify(EXERCISE_DB, null, 2);
+      jsonModal.classList.add('open');
+    });
+    document.getElementById('btn-close-json').addEventListener('click', () => jsonModal.classList.remove('open'));
+    jsonModal.addEventListener('click', (e) => {
+      if (e.target === jsonModal) jsonModal.classList.remove('open');
+    });
+    document.getElementById('btn-copy-json').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = JSON.stringify(EXERCISE_DB, null, 2);
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('JSON kopierad till urklipp!');
+      } catch (e) {
+        showToast('Kunde inte kopiera automatiskt.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // --- OFFLINE ---
+    // Säg alltid hur det står till, så att offlineläget inte tyst saknas
+    const offlineStatus = document.getElementById('offline-status');
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => { offlineStatus.textContent = '✓ Sparad för användning utan nät'; })
+        .catch(e => {
+          console.warn('Offlineläget kunde inte aktiveras:', e.message);
+          offlineStatus.textContent = 'Offlineläget kunde inte aktiveras. Appen kräver nät.';
+        });
+    } else {
+      offlineStatus.textContent = 'Den här webbläsaren stöder inte offlineläge. Appen kräver nät.';
+    }
+
+    // START
+    renderAll();
+    aimCamera(currentCam, true);
+    resizeRenderer();
+    updateTimerUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
