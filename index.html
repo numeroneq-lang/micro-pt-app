@@ -836,7 +836,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-    const { EXERCISES: EXERCISE_DB, MUSCLE_LABELS, findAlternative } = window.DB;
+    const { EXERCISES: EXERCISE_DB, MUSCLE_LABELS, findAlternative, buildWorkout } = window.DB;
 
     const STORAGE_KEY = 'micropt_3d_studio_v1';
     let state = {
@@ -1275,44 +1275,54 @@
     }
 
     // --- EVENT LISTENERS ---
-    document.getElementById('btn-mode-gym').addEventListener('click', () => {
+    // Övningar som gjort ont hålls borta resten av dagen, även om sidan laddas om
+    function rejectedToday() {
+      const today = new Date().toDateString();
+      if (!state.rejected || state.rejected.day !== today) state.rejected = { day: today, ids: [] };
+      return state.rejected.ids.filter(id => window.DB.byId(id));
+    }
+
+    /* Ladda ett nytt pass utan det som valts bort i dag. Går det inte behålls det nuvarande. */
+    function loadWorkout(preferredIds, mode, message) {
+      const ids = buildWorkout(preferredIds, rejectedToday());
+      if (!ids) {
+        showToast('För mycket är bortvalt för ett helt pass. Vila i dag.');
+        return;
+      }
       resetSession();
-      state.mode = 'gym';
-      state.activeWorkoutIds = ['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'];
-      state.selectedId = state.activeWorkoutIds[0];
+      state.mode = mode;
+      state.activeWorkoutIds = ids;
+      state.selectedId = ids[0];
       resetTempo();
       saveState();
       renderAll();
+      if (ids.some(id => !preferredIds.includes(id))) showToast('Det du valt bort i dag är ersatt.');
+      else if (message) showToast(message);
+    }
+
+    document.getElementById('btn-mode-gym').addEventListener('click', () => {
+      loadWorkout(['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'], 'gym');
     });
 
     document.getElementById('btn-mode-bodyweight').addEventListener('click', () => {
-      resetSession();
-      state.mode = 'bodyweight';
-      state.activeWorkoutIds = ['bw-chair-squat', 'bw-bench-pushup', 'bw-glute-bridge'];
-      state.selectedId = state.activeWorkoutIds[0];
-      resetTempo();
-      saveState();
-      renderAll();
+      loadWorkout(['bw-chair-squat', 'bw-bench-pushup', 'bw-glute-bridge'], 'bodyweight');
     });
 
     document.getElementById('btn-reshuffle').addEventListener('click', () => {
-      resetSession();
-      const pool = EXERCISE_DB.filter(e => e.mode === state.mode);
-      const picked = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
-      state.activeWorkoutIds = picked.map(e => e.id);
-      state.selectedId = state.activeWorkoutIds[0];
-      resetTempo();
-      saveState();
-      renderAll();
-      showToast('Nytt 5-minuterspass laddat');
+      const out = rejectedToday();
+      const pool = EXERCISE_DB.filter(e => e.mode === state.mode).map(e => e.id);
+      const shuffled = pool.sort(() => Math.random() - 0.5);
+      // bortvalda sist, så att de bara kommer med (och byts ut) om inget annat finns
+      shuffled.sort((x, y) => out.includes(x) - out.includes(y));
+      loadWorkout(shuffled.slice(0, 3), state.mode, 'Nytt 5-minuterspass laddat');
     });
-
-    // Övningar som gjort ont föreslås inte igen förrän sidan laddas om
-    const rejected = [];
 
     document.getElementById('btn-swap-exercise').addEventListener('click', () => {
       const cur = getEx(state.selectedId);
-      rejected.push(cur.id);
+      const rejected = rejectedToday();
+      if (!rejected.includes(cur.id)) rejected.push(cur.id);
+      state.rejected.ids = rejected;
+      saveState();
       const found = findAlternative(cur.id, state.activeWorkoutIds, rejected);
       if (!found) {
         showToast('Ingen skonsammare övning kvar. Vila den här delen i dag.');

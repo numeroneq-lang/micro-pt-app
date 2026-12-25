@@ -14,7 +14,8 @@
   };
 
   const T = [3, 1, 2];
-  const base = { sets: 2, reps: '8–10', tempo: T, pauseAt: 'stretched' };
+  // Dosen är den som det guidade passet faktiskt ger (se session.js)
+  const base = { sets: 2, reps: '7', tempo: T, pauseAt: 'stretched' };
   const EXERCISES = [
     { id: 'db-bench-press', name: 'Neutral hantelpress på bänk', mode: 'gym', anim: 'bench-press', bench: 'flat', dumbbells: 'both',
       joints: ['axel'], jointTag: 'Axel',
@@ -22,7 +23,7 @@
       cues: ['Håll handflatorna mot varandra och armbågarna i ca 45° vinkel.', 'Dra ner skulderbladen mjukt mot bänken innan du sänker.', 'Bromsa kontrollerat i 3 sekunder ner mot bröstkorgen.'],
       note: 'Neutralt grepp avlastar axelleden medan bröst och triceps jobbar.' },
     { id: 'db-one-arm-row', name: 'Enarms hantelrodd mot bänk', mode: 'gym', anim: 'one-arm-row', bench: 'row', dumbbells: 'right',
-      reps: '8–10 / arm', pauseAt: 'contracted', joints: ['rygg'], jointTag: 'Rygg',
+      sets: 1, reps: '7 / arm', pauseAt: 'contracted', joints: ['rygg'], jointTag: 'Rygg',
       primary: ['lats:R', 'traps', 'rearDelt:R'], secondary: ['biceps:R', 'forearm:R', 'abs', 'lowerBack'],
       cues: ['Vänster knä och hand på bänken, höger fot stadigt i golvet. Plan rygg.', 'Dra höger armbåge bakåt mot höften, inte upp mot örat.', 'Pausa 1 sekund i toppen och sänk sedan långsamt.'],
       note: 'Stärker rygg och skulderblad med bänken som avlastning. Byt sida efter varje set (figuren visar höger arm).' },
@@ -41,7 +42,7 @@
       primary: ['quads', 'glutes'], secondary: ['adductors', 'abs', 'lowerBack', 'calves'],
       cues: ['Sätt dig mjukt och tyst ner mot bänken/stolen i 3 sekunder.', 'Pausa 1 sekund i bottenläget utan att slappna av helt.', 'Res dig kontrollerat utan att ta fart med överkroppen.'],
       note: 'Vardagsstyrka, balans och benmassa efter 50.' },
-    { id: 'bw-glute-bridge', name: 'Höftlyft (Glute Bridge)', mode: 'bodyweight', anim: 'glute-bridge', reps: '10',
+    { id: 'bw-glute-bridge', name: 'Höftlyft (Glute Bridge)', mode: 'bodyweight', anim: 'glute-bridge',
       pauseAt: 'contracted', joints: ['höft', 'rygg'], jointTag: 'Höft/Ländrygg',
       primary: ['glutes', 'hamstrings'], secondary: ['abs', 'lowerBack', 'quads'],
       cues: ['Ligg på rygg med böjda knän och fötterna stadigt i golvet.', 'Spänn sätet för att lyfta höften till en rak linje.', 'Pausa 1 sekund i toppen och sänk sedan långsamt.'],
@@ -51,13 +52,13 @@
       primary: ['chest', 'triceps'], secondary: ['frontDelt', 'abs', 'obliques'],
       cues: ['Händerna strax utanför axelbredd på bänken, rak linje från huvud till hälar.', 'Låt armbågarna gå snett bakåt i ca 45° vinkel.', 'Sänk bröstet lugnt i 3 sekunder och pressa stadigt upp.'],
       note: 'Lutningen minskar belastningen på axlar och handleder jämfört med golvet.' },
-    { id: 'bw-calf-raise', name: 'Vadpress i lugnt tempo', mode: 'bodyweight', anim: 'calf-raise', reps: '12',
+    { id: 'bw-calf-raise', name: 'Vadpress i lugnt tempo', mode: 'bodyweight', anim: 'calf-raise',
       pauseAt: 'contracted', joints: ['fotled'], jointTag: 'Vad/Fotled',
       primary: ['calves'], secondary: ['shins', 'abs'],
       cues: ['Gå lugnt upp på framfoten och håll balansen med lätt bålspänning.', 'Pausa 1 sekund högst upp.', 'Sänk hälarna i 3 sekunder för skonsam senträning.'],
       note: 'Stärker vader och hälsenor.' },
-    { id: 'bw-plank-bench', name: 'Planka mot bänk', mode: 'bodyweight', anim: 'plank-bench', bench: 'incline', reps: '30–45 sek',
-      hold: 30, joints: ['axel', 'handled', 'rygg'], jointTag: 'Bål/Rygg',
+    { id: 'bw-plank-bench', name: 'Planka mot bänk', mode: 'bodyweight', anim: 'plank-bench', bench: 'incline', reps: '42 sek',
+      hold: 42, joints: ['axel', 'handled', 'rygg'], jointTag: 'Bål/Rygg',
       primary: ['abs', 'obliques'], secondary: ['frontDelt', 'glutes', 'quads'],
       cues: ['Händerna stadigt på bänken med rak linje genom hela kroppen.', 'Dra in naveln lätt och andas lugnt genom näsan.', 'Avbryt direkt om ländryggen börjar svanka.'],
       note: 'Bygger bålstabilitet i lutad, avlastad position.' }
@@ -95,7 +96,32 @@
     return { exercise: alt, sameMuscle: alt.primary.some(m => cur.primary.includes(m)) };
   }
 
-  const api = { EXERCISES, MUSCLE_LABELS, ALTERNATIVES, byId, findAlternative };
+  /*
+   * Sätt ihop ett pass med samma antal övningar som önskat, utan de bortvalda. En bortvald ersätts
+   * enligt utbytesreglerna. Räcker de inte fylls det på med övningar som inte belastar någon led
+   * som gjort ont. null = det går inte att sätta ihop ett helt pass.
+   */
+  function buildWorkout(preferredIds, rejectedIds = []) {
+    const ids = preferredIds.map(id => rejectedIds.includes(id) ? null : id);
+    const taken = () => ids.filter(Boolean);
+    preferredIds.forEach((id, i) => {
+      if (ids[i]) return;
+      const found = findAlternative(id, taken(), rejectedIds);
+      if (found) ids[i] = found.exercise.id;
+    });
+    const sore = rejectedIds.flatMap(id => byId(id).joints);
+    ids.forEach((id, i) => {
+      if (id) return;
+      const mode = byId(preferredIds[i]).mode;
+      const spare = EXERCISES
+        .filter(e => !taken().includes(e.id) && !rejectedIds.includes(e.id) && !e.joints.some(j => sore.includes(j)))
+        .sort((a, b) => (b.mode === mode) - (a.mode === mode))[0];
+      if (spare) ids[i] = spare.id;
+    });
+    return ids.every(Boolean) ? ids : null;
+  }
+
+  const api = { EXERCISES, MUSCLE_LABELS, ALTERNATIVES, byId, findAlternative, buildWorkout };
   if (typeof module !== 'undefined') module.exports = api;
   root.DB = api;
 })(typeof window !== 'undefined' ? window : globalThis);
