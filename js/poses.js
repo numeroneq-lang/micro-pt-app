@@ -207,7 +207,129 @@
       return make(t, arms, legs, {});
     },
 
-    'plank-bench': c => inclinePose(0.71 + Math.sin(c * Math.PI) * 0.006)
+    'plank-bench': c => inclinePose(0.71 + Math.sin(c * Math.PI) * 0.006),
+
+    // Växelvisa rörelser visar ena sidan; appen spegelvänder varannan repetition
+    'march': c => {
+      const t = torso([0, 0.925, 0], Y, Y, Z);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        const swing = s > 0 ? [s * 0.04, -0.555, -0.10] : [s * 0.02, -0.36, 0.36];
+        return { wrist: add(sh, vmix([s * 0.04, -0.565, 0], swing, c)), elbow: [s * 0.3, -0.3, -1], hand: [0, -1, 0.2], thumb: Z };
+      });
+      const legs = standingFeet();
+      legs.L = { ankle: vmix([0.13, FLOOR_ANKLE, 0], [0.11, 0.42, 0.14], c), knee: [0.1, 0, 1], foot: [0, -0.4 * c, 1] };
+      return make(t, arms, legs, {});
+    },
+
+    'step-jack': c => {
+      const t = torso([0.08 * c, mix(0.915, 0.89, c), 0], Y, Y, Z);
+      const lift = mix(0.11, 1.52, c);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        const dir = norm([s * Math.sin(lift), -Math.cos(lift), 0.12]);
+        return { wrist: add(sh, mul(dir, 0.572)), elbow: [0, -0.3, -1], hand: dir, thumb: [0, 1, 0.4] };
+      });
+      const legs = standingFeet();
+      legs.L = { ankle: [mix(0.13, 0.38, c), FLOOR_ANKLE + Math.sin(c * Math.PI) * 0.06, 0], knee: [0.2, 0, 1], foot: [0.25, 0, 1] };
+      return make(t, arms, legs, {});
+    },
+
+    'air-squat': c => {
+      const t = squatTorso(c, 0.56, -0.24);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        const wrist = add(sh, vmix([s * 0.02, -0.04, 0.55], [s * 0.05, -0.565, 0.04], c));
+        return { wrist, elbow: [s * 0.4, -1, -0.4], hand: vmix([0, -0.05, 1], [0, -1, 0.05], c), thumb: [0, 1, 1] };
+      });
+      return make(t, arms, standingFeet(), {});
+    },
+
+    'knee-pushup': c => {
+      const a = mix(0.24, 0.62, c);
+      const up = [0, Math.sin(a), Math.cos(a)], front = [0, -Math.cos(a), Math.sin(a)];
+      const knee = [0, 0.065, -0.35];
+      const t = torso(add(knee, mul(up, DIM.thigh + 0.02)), up, up, front);
+      const arms = both(s => ({ wrist: [s * 0.27, 0.05, 0.46], elbow: [s * 0.7, 0.2, -1], hand: [0, 0, 1], thumb: [-s, 0, 0] }));
+      const legs = both(s => ({ ankle: [s * 0.095, 0.21, -0.745], knee: [0, -1, 0], foot: [0, -0.5, -1], up: [0, 1, -0.5] }));
+      return make(t, arms, legs, { head: [0, Math.sin(a + 0.15), Math.cos(a + 0.15)] });
+    },
+
+    'standing-w': c => {
+      const t = torso([0, 0.925, 0], Y, Y, Z);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        return {
+          wrist: add(sh, vmix([s * 0.03, -0.02, 0.55], [s * 0.29, 0.08, -0.04], c)),
+          elbow: vmix([s * 0.3, -1, 0], [s * 0.5, -1, -0.6], c), hand: vmix([0, 0, 1], [0, 1, 0], c), thumb: [-s, 0.2, -0.2]
+        };
+      });
+      return make(t, arms, standingFeet(), {});
+    },
+
+    'bird-dog': c => {
+      const up = [0, 0.24, 0.97];
+      const t = torso([0, 0.49, -0.2], up, up, [0, -1, 0]);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        const floor = [s * 0.19, 0.05, sh[2] + 0.02];
+        const wrist = s > 0 ? floor : vmix(floor, add(sh, [-0.01, 0.03, 0.565]), c);
+        return { wrist, elbow: [s * 0.3, 0, -1], hand: s > 0 ? [0, 0, 1] : vmix([0, 0, 1], [0, 0.05, 1], c), thumb: [-s, 0, 0] };
+      });
+      const legs = both(s => ({ ankle: [s * 0.095, 0.08, -0.62], knee: [0, -1, 0], foot: [0, -0.3, -1], up: [0, -1, 0.3] }));
+      legs.L.ankle = vmix(legs.L.ankle, [0.095, 0.52, -1.03], c);
+      return make(t, arms, legs, { head: [0, 0.3, 0.95], headFront: [0, -1, 0.3] });
+    },
+
+    'dead-bug': c => {
+      const t = torso([0, 0.115, 0.05], supine, supine, Y);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        const ceiling = add(sh, [s * 0.01, 0.565, 0]);
+        const wrist = s > 0 ? ceiling : vmix(ceiling, add(sh, [-0.02, 0.10, -0.555]), c);
+        return { wrist, elbow: [s, 0, 0.2], hand: s > 0 ? Y : vmix(Y, [0, 0, -1], c), thumb: [-s, 0, 0] };
+      });
+      const legs = both(s => ({ ankle: [s * 0.11, 0.55, 0.49], knee: [0, 1, 0], foot: [0, 1, 0.2], up: [0, 0.2, -1] }));
+      legs.L.ankle = vmix(legs.L.ankle, [0.11, 0.24, 0.88], c);
+      return make(t, arms, legs, { head: [0, 0.05, -1], headFront: Y });
+    },
+
+    'curl': c => {
+      const t = torso([0, 0.925, 0], Y, Y, Z);
+      const a = mix(0.12, 2.2, c);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        const elbow = add(sh, [s * 0.04, -0.307, 0]);
+        const dir = [s * 0.06, -Math.cos(a), Math.sin(a)];
+        return { wrist: add(elbow, mul(norm(dir), DIM.forearm)), elbow: [s * 0.15, -0.2, -1], hand: dir, thumb: [s, 0, 0] };
+      });
+      return make(t, arms, standingFeet(), {});
+    },
+
+    'bent-row': c => {
+      const lean = 0.95;
+      const up = [0, Math.cos(lean), Math.sin(lean)];
+      const t = torso([0, 0.86, -0.17], up, up, Z);
+      const arms = both(s => {
+        const sh = s > 0 ? t.shoulderL : t.shoulderR;
+        return {
+          wrist: add(sh, vmix([s * 0.03, -0.565, 0.02], [s * 0.08, -0.27, -0.20], c)),
+          elbow: [s * 0.25, 0.4, -1], hand: [0, -1, 0], thumb: [0, 0, 1]
+        };
+      });
+      return make(t, arms, standingFeet(), { head: [0, 0.75, 0.66] });
+    },
+
+    'floor-press': c => {
+      const t = torso([0, 0.115, 0.08], supine, supine, Y);
+      const sh = t.shoulderL;
+      const arms = both(s => ({
+        wrist: vmix([s * 0.36, 0.33, sh[2] + 0.17], [s * 0.17, sh[1] + 0.555, sh[2] + 0.02], c),
+        elbow: [s * 1, -0.5, 0.75], hand: [0, 1, 0], thumb: [0, 0, -1]
+      }));
+      const legs = both(s => ({ ankle: [s * 0.17, FLOOR_ANKLE, 0.54], knee: [s * 0.1, 1, 0], foot: [s * 0.1, 0, 1] }));
+      return make(t, arms, legs, { headFront: Y });
+    }
   };
 
   /* Spegelvänd en pose: vänster och höger byter plats */

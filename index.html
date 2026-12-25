@@ -525,6 +525,33 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
+    /* STARTSIDA */
+    .start-screen {
+      position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow-y: auto;
+      padding: max(20px, env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom));
+    }
+    .start-screen[hidden] { display: none; }
+    body.choosing { overflow: hidden; }
+    .start-inner { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .start-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .start-head h2 { font-size: 1.35rem; letter-spacing: -0.02em; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .field-hint { font-size: 0.75rem; color: var(--text-dim); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip[aria-pressed="true"] { background: var(--emerald-soft); border-color: var(--emerald-border); color: #6ee7b7; }
+    .programs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .program {
+      text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px; color: var(--text); font-family: inherit; cursor: pointer;
+    }
+    .program:hover { border-color: var(--emerald-border); background: var(--card-hover); }
+    .program strong { display: block; font-size: 0.95rem; }
+    .program span { display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+    .start-own { border-top: 1px solid var(--border); padding-top: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .start-go { padding: 14px; font-size: 0.95rem; }
+    .start-warning { font-size: 0.8rem; color: #fcd34d; }
+
     /* TOAST */
     .toast {
       position: fixed;
@@ -579,7 +606,7 @@
       .header { padding-bottom: 6px; flex-wrap: nowrap; }
       .subtitle, .drag-hint, #tempo-badge { display: none; }
       h1 { font-size: 0.95rem; white-space: nowrap; }
-      #sessions-badge { display: none; }
+      #sessions-badge, #plan-badge { display: none; }
       .header-actions { flex-wrap: nowrap; }
       .header .btn, .header .mode-btn { min-height: 34px; padding: 4px 9px; font-size: 0.72rem; white-space: nowrap; }
       .stage-panel { padding: 6px; gap: 6px; top: 4px; }
@@ -599,7 +626,6 @@
       .subtitle, .drag-hint { display: none; }
       .header { gap: 8px; padding-bottom: 8px; }
       .header-actions { width: 100%; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
-      .mode-btn { font-size: 0.76rem; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
       .panel { padding: 12px; }
       .stage-panel { padding: 8px; gap: 8px; }
       .camera-btns { flex-wrap: nowrap; }
@@ -639,10 +665,8 @@
       </div>
 
       <div class="header-actions">
-        <div class="mode-toggle" role="group" aria-label="Välj träningsläge">
-          <button id="btn-mode-gym" class="mode-btn active">Hantlar &amp; Bänk</button>
-          <button id="btn-mode-bodyweight" class="mode-btn">Utan redskap</button>
-        </div>
+        <span class="badge" id="plan-badge"></span>
+        <button class="btn" id="btn-choose">Välj pass</button>
       </div>
     </header>
 
@@ -698,9 +722,9 @@
         <!-- 5-MIN SESSION TIMER -->
         <section class="panel session-panel">
           <div class="panel-header">
-            <div class="panel-title">5-Minuterspass</div>
+            <div class="panel-title" id="session-title">5-minuterspass</div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-primary btn-sm" id="btn-start-session">Starta dagens 5 min</button>
+              <button class="btn btn-primary btn-sm" id="btn-start-session">Starta 5 min</button>
               <button class="btn btn-sm" id="btn-skip" hidden>Nästa</button>
               <button class="btn btn-sm" id="btn-complete-session">Klar</button>
               <button class="btn btn-sm" id="btn-reset-session">Nollställ</button>
@@ -748,10 +772,47 @@
     <p class="offline-status" id="offline-status"></p>
   </div>
 
+  <!-- STARTSIDA -->
+  <div id="start-screen" class="start-screen" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="start-inner">
+      <div class="start-head">
+        <h2 id="start-title">Vad vill du göra i dag?</h2>
+        <button class="btn" id="btn-continue">Fortsätt med förra passet</button>
+      </div>
+      <div class="field">
+        <span class="field-label">Hur lång tid har du?</span>
+        <div class="chips" id="pick-minutes" role="group" aria-label="Tid"></div>
+      </div>
+      <div class="field">
+        <span class="field-label">Vad har du till hands?</span>
+        <div class="chips" id="pick-equipment" role="group" aria-label="Redskap"></div>
+        <span class="field-hint">Inget markerat betyder helt utan redskap.</span>
+      </div>
+      <div class="field">
+        <span class="field-label">Färdiga program</span>
+        <div class="programs" id="programs"></div>
+      </div>
+      <div class="start-own">
+        <div class="field">
+          <span class="field-label">Eller välj själv: muskelgrupp</span>
+          <div class="chips" id="pick-area" role="group" aria-label="Muskelgrupp"></div>
+        </div>
+        <div class="field">
+          <span class="field-label">Mål</span>
+          <div class="chips" id="pick-goal" role="group" aria-label="Mål"></div>
+          <span class="field-hint" id="goal-hint"></span>
+        </div>
+        <span class="start-warning" id="start-warning"></span>
+        <button class="btn btn-primary start-go" id="btn-show-plan">Visa passet</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="toast"></div>
 
   <script src="js/db.js"></script>
+  <script src="js/program.js"></script>
   <script src="js/poses.js"></script>
   <script src="js/figure.js"></script>
   <script src="js/session.js"></script>
@@ -761,22 +822,34 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-    const { EXERCISES: EXERCISE_DB, MUSCLE_LABELS, findAlternative, buildWorkout } = window.DB;
+    const { EXERCISES: EXERCISE_DB, MUSCLE_LABELS, findAlternative } = window.DB;
+    const { EQUIPMENT, AREAS, MINUTES, GOALS, PROGRAMS, buildPlan, dose } = window.Program;
 
     const STORAGE_KEY = 'micropt_3d_studio_v1';
     let state = {
-      mode: 'gym',
-      activeWorkoutIds: ['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'],
-      selectedId: 'db-bench-press',
+      selection: { area: 'all', minutes: 5, equipment: ['dumbbells', 'bench'], goal: 'strength' },
+      plan: null,
+      selectedId: null,
       completedSessions: 0
     };
+    let hasSaved = false;
 
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) state = { ...state, ...JSON.parse(saved) };
+      if (saved) {
+        state = { ...state, ...JSON.parse(saved) };
+        hasSaved = !!state.plan && state.plan.ids.every(id => window.DB.byId(id));
+      }
     } catch (e) {}
 
-    if (!state.activeWorkoutIds.every(id => window.DB.byId(id))) state.activeWorkoutIds = ['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'];
+    if (!hasSaved) state.plan = buildPlan(state.selection);
+    if (!state.plan.ids.includes(state.selectedId)) state.selectedId = state.plan.ids[0];
+
+    let Session;
+    function applyPlan() {
+      Session = window.Session.create(state.plan);
+    }
+    applyPlan();
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -894,6 +967,10 @@
     incline.position.z = 0.43;
     incline.rotation.y = Math.PI / 2;
     const BENCHES = { flat, row, seat, incline };
+    const chairBack = new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.42, 0.36, 3, 0.015), benchPadMat);
+    chairBack.position.set(0.19, BENCH_TOP + 0.22, 0);
+    chairBack.castShadow = true;
+    seat.add(chairBack);
 
     // --- 3D-REKVISITA: HANTLAR (greppet längs lokala x-axeln) ---
     function createDumbbell() {
@@ -938,6 +1015,8 @@
       if (mirrored) pose = window.Poses.mirror(pose);
       row.position.x = mirrored ? -0.22 : 0.22;
       figure.setPose(pose);
+      chairBack.visible = !state.selection.equipment.includes('bench');
+      seat.scale.z = chairBack.visible ? 0.4 : 1;
       Object.entries(BENCHES).forEach(([name, g]) => { g.visible = ex.bench === name; });
 
       const single = ex.dumbbells === 'right';
@@ -962,7 +1041,7 @@
       front: { pos: [0.02, 1.15, 3.0], target: [0, 0.80, 0] },
       top: { pos: [0.02, 3.6, 0.45], target: [0, 0.4, 0] }
     };
-    const LOW = ['bench-press', 'glute-bridge'];
+    const LOW = ['bench-press', 'glute-bridge', 'dead-bug', 'floor-press', 'bird-dog', 'knee-pushup'];
     let currentCam = 'threeQuarter';
     let targetCamPos = null;
     let targetLookAt = null;
@@ -1025,13 +1104,22 @@
      *  pausa i toppen:   lyft   -> paus -> bromsa
      */
     function phasesFor(ex) {
-      const [ecc, iso, con] = ex.tempo;
+      const [ecc, iso, con] = tempoOf(ex);
       const lower = { kind: 'ecc', sec: ecc, from: 1, to: 0, label: 'Bromsa ner' };
       const lift = { kind: 'con', sec: con, from: 0, to: 1, label: 'Lyft kontrollerat' };
       const top = ex.pauseAt === 'contracted';
       const pause = { kind: 'iso', sec: iso, from: top ? 1 : 0, to: top ? 1 : 0, label: top ? 'Paus i toppen' : 'Paus i botten' };
+      // pulshöjande övningar ska inte bromsas
+      if (ex.cardio) { lift.label = 'Ut'; lower.label = 'Tillbaka'; }
       return top ? [lift, pause, lower] : [lower, pause, lift];
     }
+
+    const tempoOf = ex => ex.tempo || state.plan.tempo;
+    const holdSec = ex => ex.hold ? Session.WORK : 0;
+    const doseOf = id => {
+      const i = state.plan.ids.indexOf(id);
+      return dose(getEx(id), Session.sets(i), Session.WORK, state.plan.tempo);
+    };
 
     function animate(ts) {
       requestAnimationFrame(animate);
@@ -1046,9 +1134,9 @@
       const phases = phasesFor(ex);
       // I ett guidat pass styr passklockan tempot; statisk övning hålls hela arbetstiden
       const live = sessionActive() ? Session.at(sessionElapsed()) : null;
-      const hold = ex.hold && live ? Session.WORK : ex.hold;
+      const hold = holdSec(ex);
       const total = hold || phases.reduce((s, p) => s + p.sec, 0);
-      const mirrored = !!live && live.round === 1 && ex.dumbbells === 'right';
+      const oneArmSide = !!live && live.round % 2 === 1 && ex.dumbbells === 'right';
 
       if (live) {
         tempoElapsed = live.intoWork % total;
@@ -1060,6 +1148,9 @@
           repCount++;
         }
       }
+
+      // växelvisa rörelser byter sida varje repetition, enarmsövningar varje set
+      const mirrored = ex.alternate ? repCount % 2 === 0 : oneArmSide;
 
       let c, pulse, phaseClass, barClass, label, progress;
       if (ex.hold) {
@@ -1085,8 +1176,8 @@
       }
 
       if (live) {
-        const where = `Set ${live.round + 1}/${Session.ROUNDS}`;
-        const side = ex.dumbbells === 'right' ? (mirrored ? ' · vänster arm' : ' · höger arm') : '';
+        const where = `Set ${live.round + 1}/${Session.sets(live.exercise)}`;
+        const side = ex.dumbbells === 'right' ? (oneArmSide ? ' · vänster arm' : ' · höger arm') : '';
         if (live.phase === 'prep') {
           label = `Gör dig redo — ${Math.ceil(live.left)}s`;
           phaseClass = 'phase-iso';
@@ -1104,7 +1195,7 @@
       bar.style.width = `${progress * 100}%`;
 
       applyExercisePose(ex, c, mirrored);
-      const sided = list => mirrored ? list.map(m => m.replace(':R', ':L')) : list;
+      const sided = list => oneArmSide ? list.map(m => m.replace(':R', ':L')) : list;
       figure.setMuscles(sided(ex.primary), sided(ex.secondary), pulse);
 
       if (targetCamPos && targetLookAt) {
@@ -1129,7 +1220,7 @@
     function shownExercise() {
       const ex = getEx(state.selectedId);
       const live = sessionActive() ? Session.at(sessionElapsed()) : null;
-      if (!live || live.round !== 1 || ex.dumbbells !== 'right') return ex;
+      if (!live || live.round % 2 !== 1 || ex.dumbbells !== 'right') return ex;
       const swap = text => text.replace(/höger|vänster|Höger|Vänster/g, w =>
         ({ höger: 'vänster', vänster: 'höger', Höger: 'Vänster', Vänster: 'Höger' })[w]);
       const side = list => list.map(m => m.replace(':R', ':L'));
@@ -1138,17 +1229,19 @@
     }
 
     function renderAll() {
-      document.getElementById('btn-mode-gym').className = 'mode-btn' + (state.mode === 'gym' ? ' active' : '');
-      document.getElementById('btn-mode-bodyweight').className = 'mode-btn' + (state.mode === 'bodyweight' ? ' active' : '');
+      const sel = state.selection;
+      document.getElementById('plan-badge').textContent = `${sel.minutes} min · ${AREAS[sel.area]} · ${GOALS[sel.goal].label}`;
+      document.getElementById('session-title').textContent = `${sel.minutes}-minuterspass`;
       document.getElementById('sessions-badge').textContent = `${state.completedSessions} pass genomförda`;
 
       const ex = shownExercise();
       const live = sessionActive() ? Session.at(sessionElapsed()) : null;
+      const d = doseOf(ex.id);
+      const tempo = tempoOf(ex).join('-');
       document.getElementById('hud-ex-name').textContent = ex.name;
-      document.getElementById('hud-ex-meta').textContent = live
-        ? `Set ${live.round + 1} av ${Session.ROUNDS} · ${ex.hold ? Session.WORK + ' sek' : Session.WORK / ex.tempo.reduce((a, b) => a + b) + ' repetitioner'} · Tempo ${ex.tempo.join('-')}`
-        : `${ex.sets} set × ${ex.reps} · Tempo ${ex.tempo.join('-')}`;
-      document.getElementById('tempo-badge').textContent = ex.hold ? `Håll ${ex.reps}` : `${ex.tempo[0]}s ner · ${ex.tempo[1]}s paus · ${ex.tempo[2]}s upp`;
+      document.getElementById('hud-ex-meta').textContent = `${live ? `Set ${live.round + 1} av ${Session.sets(live.exercise)} · ` : `${d.sets} set × `}${d.reps} · Tempo ${tempo}`;
+      const [down, hold, up] = tempoOf(ex);
+      document.getElementById('tempo-badge').textContent = ex.hold ? `Håll ${d.reps}` : ex.cardio ? `${down}s per rörelse` : [`${down}s ner`, hold ? `${hold}s paus` : '', `${up}s upp`].filter(Boolean).join(' · ');
       document.getElementById('joint-badge').textContent = ex.jointTag;
       document.getElementById('anatomy-note').textContent = ex.note;
 
@@ -1172,7 +1265,7 @@
       // Övningslista
       const listEl = document.getElementById('exercise-list');
       listEl.innerHTML = '';
-      state.activeWorkoutIds.forEach((id, idx) => {
+      state.plan.ids.forEach((id, idx) => {
         const item = getEx(id);
         const card = document.createElement('div');
         card.className = 'ex-card' + (item.id === state.selectedId ? ' active' : '');
@@ -1180,9 +1273,9 @@
           <div class="ex-card-top">
             <div>
               <div class="ex-name">${idx + 1}. ${item.name}</div>
-              <div class="ex-meta">${item.jointTag} · Tempo ${item.tempo.join('-')}</div>
+              <div class="ex-meta">${item.jointTag} · Tempo ${tempoOf(item).join('-')}</div>
             </div>
-            <div class="ex-sets">${item.sets} × ${item.reps}</div>
+            <div class="ex-sets">${doseOf(id).sets} × ${doseOf(id).reps}</div>
           </div>
         `;
         card.addEventListener('click', () => {
@@ -1207,39 +1300,90 @@
       return state.rejected.ids.filter(id => window.DB.byId(id));
     }
 
-    /* Ladda ett nytt pass utan det som valts bort i dag. Går det inte behålls det nuvarande. */
-    function loadWorkout(preferredIds, mode, message) {
-      const ids = buildWorkout(preferredIds, rejectedToday());
-      if (!ids) {
+    /* Bygg ett pass av valen, utan det som valts bort i dag. Går det inte behålls det nuvarande. */
+    function loadPlan(selection, random) {
+      const plan = buildPlan(selection, rejectedToday(), random);
+      if (!plan) {
         showToast('För mycket är bortvalt för ett helt pass. Vila i dag.');
-        return;
+        return false;
       }
       resetSession();
-      state.mode = mode;
-      state.activeWorkoutIds = ids;
-      state.selectedId = ids[0];
+      state.selection = selection;
+      state.plan = plan;
+      state.selectedId = plan.ids[0];
+      applyPlan();
       resetTempo();
       saveState();
+      hasSaved = true;
       renderAll();
-      if (ids.some(id => !preferredIds.includes(id))) showToast('Det du valt bort i dag är ersatt.');
-      else if (message) showToast(message);
+      updateTimerUI();
+      if (plan.filled) showToast(`Få övningar för ${AREAS[selection.area].toLowerCase()} med de redskapen. Passet är kompletterat.`);
+      return true;
     }
 
-    document.getElementById('btn-mode-gym').addEventListener('click', () => {
-      loadWorkout(['db-bench-press', 'db-one-arm-row', 'db-goblet-squat'], 'gym');
-    });
+    // --- STARTSIDAN ---
+    const startScreen = document.getElementById('start-screen');
+    let draft = { ...state.selection };
 
-    document.getElementById('btn-mode-bodyweight').addEventListener('click', () => {
-      loadWorkout(['bw-chair-squat', 'bw-bench-pushup', 'bw-glute-bridge'], 'bodyweight');
+    function chips(id, options, isOn, pick) {
+      const box = document.getElementById(id);
+      box.innerHTML = '';
+      Object.entries(options).forEach(([key, label]) => {
+        const b = document.createElement('button');
+        b.className = 'btn chip';
+        b.textContent = label;
+        b.setAttribute('aria-pressed', isOn(key));
+        b.addEventListener('click', () => { pick(key); renderChooser(); });
+        box.appendChild(b);
+      });
+    }
+
+    function renderChooser() {
+      chips('pick-minutes', Object.fromEntries(Object.keys(MINUTES).map(m => [m, `${m} min`])),
+        k => draft.minutes === Number(k), k => { draft.minutes = Number(k); });
+      chips('pick-equipment', EQUIPMENT, k => draft.equipment.includes(k), k => {
+        draft.equipment = draft.equipment.includes(k) ? draft.equipment.filter(x => x !== k) : [...draft.equipment, k];
+      });
+      chips('pick-area', AREAS, k => draft.area === k, k => { draft.area = k; });
+      chips('pick-goal', Object.fromEntries(Object.entries(GOALS).map(([k, g]) => [k, g.label])),
+        k => draft.goal === k, k => { draft.goal = k; });
+      document.getElementById('goal-hint').textContent = GOALS[draft.goal].hint;
+      const noArms = draft.area === 'arms' && !draft.equipment.length;
+      document.getElementById('start-warning').textContent = noArms ? 'Utan redskap tränas armarna bara genom armhävningar på knä.' : '';
+    }
+
+    function showChooser(open) {
+      startScreen.hidden = !open;
+      document.body.classList.toggle('choosing', open);
+      if (open) {
+        draft = { ...state.selection };
+        document.getElementById('btn-continue').hidden = !hasSaved;
+        renderChooser();
+        startScreen.scrollTop = 0;
+      }
+    }
+
+    const programBox = document.getElementById('programs');
+    PROGRAMS.forEach(pr => {
+      const b = document.createElement('button');
+      b.className = 'program';
+      b.innerHTML = `<strong>${pr.name}</strong><span>${pr.text}</span>`;
+      b.addEventListener('click', () => {
+        if (loadPlan({ ...draft, area: pr.area, goal: pr.goal })) showChooser(false);
+      });
+      programBox.appendChild(b);
+    });
+    document.getElementById('btn-show-plan').addEventListener('click', () => {
+      if (loadPlan({ ...draft })) showChooser(false);
+    });
+    document.getElementById('btn-continue').addEventListener('click', () => showChooser(false));
+    document.getElementById('btn-choose').addEventListener('click', () => {
+      if (startedAt !== null) toggleSession();
+      showChooser(true);
     });
 
     document.getElementById('btn-reshuffle').addEventListener('click', () => {
-      const out = rejectedToday();
-      const pool = EXERCISE_DB.filter(e => e.mode === state.mode).map(e => e.id);
-      const shuffled = pool.sort(() => Math.random() - 0.5);
-      // bortvalda sist, så att de bara kommer med (och byts ut) om inget annat finns
-      shuffled.sort((x, y) => out.includes(x) - out.includes(y));
-      loadWorkout(shuffled.slice(0, 3), state.mode, 'Nytt 5-minuterspass laddat');
+      if (loadPlan(state.selection, Math.random)) showToast('Nytt pass laddat');
     });
 
     document.getElementById('btn-swap-exercise').addEventListener('click', () => {
@@ -1248,13 +1392,13 @@
       if (!rejected.includes(cur.id)) rejected.push(cur.id);
       state.rejected.ids = rejected;
       saveState();
-      const found = findAlternative(cur.id, state.activeWorkoutIds, rejected);
+      const found = findAlternative(cur.id, state.plan.ids, rejected, state.selection.equipment);
       if (!found) {
         showToast('Ingen skonsammare övning kvar. Vila den här delen i dag.');
         return;
       }
       const alt = found.exercise;
-      state.activeWorkoutIds = state.activeWorkoutIds.map(id => id === cur.id ? alt.id : id);
+      state.plan.ids = state.plan.ids.map(id => id === cur.id ? alt.id : id);
       state.selectedId = alt.id;
       resetTempo();
       // ny övning mitt i passet: börja setet om med förberedelsetid
@@ -1330,7 +1474,7 @@
       const s = String(left % 60).padStart(2, '0');
       document.getElementById('timer-display').textContent = `${m}:${s}`;
       document.getElementById('timer-progress').style.width = `${(left / Session.TOTAL) * 100}%`;
-      document.getElementById('btn-start-session').textContent = running ? 'Pausa' : sessionActive() ? 'Fortsätt' : 'Starta dagens 5 min';
+      document.getElementById('btn-start-session').textContent = running ? 'Pausa' : sessionActive() ? 'Fortsätt' : `Starta ${state.selection.minutes} min`;
       document.getElementById('btn-skip').hidden = !sessionActive();
       document.getElementById('btn-tempo-toggle').textContent = sessionActive()
         ? (running ? 'Pausa passet' : 'Fortsätt passet')
@@ -1338,7 +1482,7 @@
       const status = document.getElementById('timer-phase');
       if (sessionActive()) {
         const at = Session.at(sessionElapsed());
-        status.textContent = running ? `Övning ${at.exercise + 1}/${Session.EXERCISES} · set ${at.round + 1}` : 'Pausad';
+        status.textContent = running ? `Övning ${at.exercise + 1}/${Session.COUNT} · set ${at.round + 1}` : 'Pausad';
       } else if (status.textContent !== 'Klar!') {
         status.textContent = 'Redo';
       }
@@ -1351,7 +1495,7 @@
         completeSession();
         return;
       }
-      const id = state.activeWorkoutIds[at.exercise];
+      const id = state.plan.ids[at.exercise];
       if (state.selectedId !== id || at.block !== tick.shownBlock) {
         state.selectedId = id;
         tick.shownBlock = at.block;
@@ -1454,6 +1598,7 @@
     }
 
     // START
+    showChooser(true);
     renderAll();
     aimCamera(currentCam, true);
     resizeRenderer();

@@ -2,10 +2,10 @@
  * Offline: appens egna filer hämtas från nätet först (så att uppdateringar kommer fram)
  * och från cachen när nätet saknas. Three.js är versionslåst och tas direkt från cachen.
  */
-const CACHE = 'micro-pt-v1';
+const CACHE = 'micro-pt-v2';
 const THREE = 'https://cdn.jsdelivr.net/npm/three@0.160.0';
 const APP = ['./', 'index.html', 'manifest.webmanifest',
-  'js/db.js', 'js/poses.js', 'js/figure.js', 'js/session.js',
+  'js/db.js', 'js/program.js', 'js/poses.js', 'js/figure.js', 'js/session.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 const LIBS = [`${THREE}/build/three.module.js`,
   `${THREE}/examples/jsm/controls/OrbitControls.js`,

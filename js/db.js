@@ -13,115 +13,130 @@
     adductors: 'Insida lår', calves: 'Vader', shins: 'Framsida underben'
   };
 
-  const T = [3, 1, 2];
-  // Dosen är den som det guidade passet faktiskt ger (se session.js)
-  const base = { sets: 2, reps: '7', tempo: T, pauseAt: 'stretched' };
+  // tempo och dos styrs av passets mål; övningar med eget tempo (cardio) anger det själva
+  const base = { pauseAt: 'stretched', needs: [] };
+  const DB_ = [['dumbbells']], DB_BENCH = [['dumbbells'], ['bench']], BENCH = [['bench']], SEAT = [['chair', 'bench']];
   const EXERCISES = [
-    { id: 'db-bench-press', name: 'Neutral hantelpress på bänk', mode: 'gym', anim: 'bench-press', bench: 'flat', dumbbells: 'both',
+    { id: 'db-bench-press', gentler: 'bw-bench-pushup', name: 'Neutral hantelpress på bänk', needs: DB_BENCH, areas: ['chest', 'arms'], anim: 'bench-press', bench: 'flat', dumbbells: 'both',
       joints: ['axel'], jointTag: 'Axel',
       primary: ['chest', 'triceps'], secondary: ['frontDelt', 'forearm', 'abs'],
-      cues: ['Håll handflatorna mot varandra och armbågarna i ca 45° vinkel.', 'Dra ner skulderbladen mjukt mot bänken innan du sänker.', 'Bromsa kontrollerat i 3 sekunder ner mot bröstkorgen.'],
+      cues: ['Håll handflatorna mot varandra och armbågarna i ca 45° vinkel.', 'Dra ner skulderbladen mjukt mot bänken innan du sänker.', 'Bromsa kontrollerat ner mot bröstkorgen.'],
       note: 'Neutralt grepp avlastar axelleden medan bröst och triceps jobbar.' },
-    { id: 'db-one-arm-row', name: 'Enarms hantelrodd mot bänk', mode: 'gym', anim: 'one-arm-row', bench: 'row', dumbbells: 'right',
-      sets: 1, reps: '7 / arm', pauseAt: 'contracted', joints: ['rygg'], jointTag: 'Rygg',
+    { id: 'db-one-arm-row', name: 'Enarms hantelrodd mot bänk', needs: DB_BENCH, areas: ['back', 'arms'], anim: 'one-arm-row', bench: 'row', dumbbells: 'right',
+      pauseAt: 'contracted', joints: ['rygg'], jointTag: 'Rygg',
       primary: ['lats:R', 'traps', 'rearDelt:R'], secondary: ['biceps:R', 'forearm:R', 'abs', 'lowerBack'],
-      cues: ['Vänster knä och hand på bänken, höger fot stadigt i golvet. Plan rygg.', 'Dra höger armbåge bakåt mot höften, inte upp mot örat.', 'Pausa 1 sekund i toppen och sänk sedan långsamt.'],
+      cues: ['Vänster knä och hand på bänken, höger fot stadigt i golvet. Plan rygg.', 'Dra höger armbåge bakåt mot höften, inte upp mot örat.', 'Håll emot i toppen och sänk sedan kontrollerat.'],
       note: 'Stärker rygg och skulderblad med bänken som avlastning. Byt sida efter varje set (figuren visar höger arm).' },
-    { id: 'db-goblet-squat', name: 'Goblet-knäböj med hantel', mode: 'gym', anim: 'goblet-squat', dumbbells: 'goblet',
+    { id: 'db-goblet-squat', name: 'Goblet-knäböj med hantel', needs: DB_, areas: ['legs'], anim: 'goblet-squat', dumbbells: 'goblet',
       joints: ['knä', 'höft'], jointTag: 'Knä/Höft',
       primary: ['quads', 'glutes'], secondary: ['adductors', 'abs', 'lowerBack', 'calves'],
       cues: ['Håll hanteln med båda händerna nära bröstet.', 'Sätt dig bakåt med stolt bröstkorg och knäna i linje med tårna.', 'Pressa upp genom hela foten och stanna med 2–3 reps i tanken.'],
       note: 'Tränar lår, säte och bålstabilitet i lugnt tempo.' },
-    { id: 'db-scaption', name: 'Scaption / Hantellyft snett framåt', mode: 'gym', anim: 'scaption', dumbbells: 'both',
+    { id: 'db-scaption', name: 'Scaption / Hantellyft snett framåt', needs: DB_, areas: ['shoulders'], anim: 'scaption', dumbbells: 'both',
       pauseAt: 'contracted', joints: ['axel'], jointTag: 'Axel',
       primary: ['sideDelt', 'frontDelt'], secondary: ['traps', 'abs'],
-      cues: ['Lyft hantlarna ca 30° snett framåt, tummarna uppåt, till axelhöjd.', 'Håll axlarna sänkta bort från öronen genom hela lyftet.', 'Bromsa lugnt i 3 sekunder tillbaka till sidorna.'],
+      cues: ['Lyft hantlarna ca 30° snett framåt, tummarna uppåt, till axelhöjd.', 'Håll axlarna sänkta bort från öronen genom hela lyftet.', 'Bromsa lugnt tillbaka till sidorna.'],
       note: 'Axelvänlig bana som minskar risken för inklämning.' },
-    { id: 'bw-chair-squat', name: 'Stol-knäböj i slow-motion', mode: 'bodyweight', anim: 'chair-squat', bench: 'seat',
+    { id: 'bw-chair-squat', name: 'Stol-knäböj i slow-motion', needs: SEAT, areas: ['legs'], anim: 'chair-squat', bench: 'seat',
       joints: ['knä', 'höft'], jointTag: 'Knä/Höft',
       primary: ['quads', 'glutes'], secondary: ['adductors', 'abs', 'lowerBack', 'calves'],
-      cues: ['Sätt dig mjukt och tyst ner mot bänken/stolen i 3 sekunder.', 'Pausa 1 sekund i bottenläget utan att slappna av helt.', 'Res dig kontrollerat utan att ta fart med överkroppen.'],
+      cues: ['Sätt dig mjukt och tyst ner mot bänken/stolen.', 'Vänd i bottenläget utan att slappna av helt.', 'Res dig kontrollerat utan att ta fart med överkroppen.'],
       note: 'Vardagsstyrka, balans och benmassa efter 50.' },
-    { id: 'bw-glute-bridge', name: 'Höftlyft (Glute Bridge)', mode: 'bodyweight', anim: 'glute-bridge',
+    { id: 'bw-glute-bridge', name: 'Höftlyft (Glute Bridge)', areas: ['legs', 'back'], anim: 'glute-bridge',
       pauseAt: 'contracted', joints: ['höft', 'rygg'], jointTag: 'Höft/Ländrygg',
       primary: ['glutes', 'hamstrings'], secondary: ['abs', 'lowerBack', 'quads'],
-      cues: ['Ligg på rygg med böjda knän och fötterna stadigt i golvet.', 'Spänn sätet för att lyfta höften till en rak linje.', 'Pausa 1 sekund i toppen och sänk sedan långsamt.'],
+      cues: ['Ligg på rygg med böjda knän och fötterna stadigt i golvet.', 'Spänn sätet för att lyfta höften till en rak linje.', 'Håll emot i toppen och sänk sedan kontrollerat.'],
       note: 'Aktiverar säte och baksida lår utan att belasta knäna nämnvärt.' },
-    { id: 'bw-bench-pushup', name: 'Armhävning mot bänk', mode: 'bodyweight', anim: 'bench-pushup', bench: 'incline',
+    { id: 'bw-bench-pushup', name: 'Armhävning mot bänk', needs: BENCH, areas: ['chest', 'arms', 'core'], anim: 'bench-pushup', bench: 'incline',
       joints: ['axel', 'handled'], jointTag: 'Bröst/Axel',
       primary: ['chest', 'triceps'], secondary: ['frontDelt', 'abs', 'obliques'],
-      cues: ['Händerna strax utanför axelbredd på bänken, rak linje från huvud till hälar.', 'Låt armbågarna gå snett bakåt i ca 45° vinkel.', 'Sänk bröstet lugnt i 3 sekunder och pressa stadigt upp.'],
+      cues: ['Händerna strax utanför axelbredd på bänken, rak linje från huvud till hälar.', 'Låt armbågarna gå snett bakåt i ca 45° vinkel.', 'Sänk bröstet lugnt och pressa stadigt upp.'],
       note: 'Lutningen minskar belastningen på axlar och handleder jämfört med golvet.' },
-    { id: 'bw-calf-raise', name: 'Vadpress i lugnt tempo', mode: 'bodyweight', anim: 'calf-raise',
+    { id: 'bw-calf-raise', name: 'Vadpress i lugnt tempo', areas: ['legs'], anim: 'calf-raise',
       pauseAt: 'contracted', joints: ['fotled'], jointTag: 'Vad/Fotled',
       primary: ['calves'], secondary: ['shins', 'abs'],
-      cues: ['Gå lugnt upp på framfoten och håll balansen med lätt bålspänning.', 'Pausa 1 sekund högst upp.', 'Sänk hälarna i 3 sekunder för skonsam senträning.'],
+      cues: ['Gå lugnt upp på framfoten och håll balansen med lätt bålspänning.', 'Stanna till högst upp.', 'Sänk hälarna långsamt för skonsam senträning.'],
       note: 'Stärker vader och hälsenor.' },
-    { id: 'bw-plank-bench', name: 'Planka mot bänk', mode: 'bodyweight', anim: 'plank-bench', bench: 'incline', reps: '42 sek',
-      hold: 42, joints: ['axel', 'handled', 'rygg'], jointTag: 'Bål/Rygg',
+    { id: 'bw-plank-bench', name: 'Planka mot bänk', needs: BENCH, areas: ['core'], anim: 'plank-bench', bench: 'incline', 
+      hold: true, joints: ['axel', 'handled', 'rygg'], jointTag: 'Bål/Rygg',
       primary: ['abs', 'obliques'], secondary: ['frontDelt', 'glutes', 'quads'],
       cues: ['Händerna stadigt på bänken med rak linje genom hela kroppen.', 'Dra in naveln lätt och andas lugnt genom näsan.', 'Avbryt direkt om ländryggen börjar svanka.'],
-      note: 'Bygger bålstabilitet i lutad, avlastad position.' }
-  ].map(e => Object.assign({}, base, e));
+      note: 'Bygger bålstabilitet i lutad, avlastad position.' },
 
-  const ALTERNATIVES = {
-    'db-bench-press': ['bw-bench-pushup', 'bw-glute-bridge', 'bw-calf-raise'],
-    'db-one-arm-row': ['bw-glute-bridge', 'bw-calf-raise', 'bw-chair-squat'],
-    'db-goblet-squat': ['bw-chair-squat', 'bw-glute-bridge', 'bw-calf-raise'],
-    'db-scaption': ['bw-calf-raise', 'bw-glute-bridge', 'bw-chair-squat'],
-    'bw-chair-squat': ['bw-glute-bridge', 'bw-calf-raise', 'bw-bench-pushup'],
-    'bw-glute-bridge': ['bw-calf-raise', 'bw-bench-pushup'],
-    'bw-bench-pushup': ['bw-glute-bridge', 'bw-calf-raise', 'bw-chair-squat'],
-    'bw-calf-raise': ['bw-glute-bridge', 'bw-chair-squat', 'bw-bench-pushup'],
-    'bw-plank-bench': ['bw-glute-bridge', 'bw-calf-raise', 'bw-chair-squat']
-  };
+    { id: 'bw-march', name: 'Marsch på stället', areas: ['legs', 'core'], anim: 'march', cardio: true, alternate: true,
+      tempo: [1, 0, 1], pauseAt: 'contracted', joints: ['höft', 'knä'], jointTag: 'Uppvärmning',
+      primary: ['quads', 'calves'], secondary: ['glutes', 'abs'],
+      cues: ['Stå rak och lyft knäna omväxlande, så högt det känns bra.', 'Låt armarna pendla lugnt i motsatt takt.', 'Håll ett tempo där du fortfarande kan prata.'],
+      note: 'Får upp värme och cirkulation utan hopp.' },
+    { id: 'bw-step-jack', name: 'Sidosteg med armlyft', areas: ['shoulders', 'legs'], anim: 'step-jack', cardio: true, alternate: true,
+      tempo: [1, 0, 1], pauseAt: 'contracted', joints: ['axel', 'knä'], jointTag: 'Uppvärmning',
+      primary: ['sideDelt', 'glutes'], secondary: ['quads', 'calves', 'abs'],
+      cues: ['Kliv ut åt sidan med ett ben och lyft armarna till axelhöjd.', 'Kliv tillbaka och sänk armarna, byt sedan ben.', 'Mjuka knän, inga hopp.'],
+      note: 'Skonsam variant av sprattelgubben.' },
+    { id: 'bw-air-squat', name: 'Knäböj utan redskap', areas: ['legs'], anim: 'air-squat',
+      joints: ['knä', 'höft'], jointTag: 'Knä/Höft',
+      primary: ['quads', 'glutes'], secondary: ['adductors', 'abs', 'lowerBack', 'calves'],
+      cues: ['Fötterna axelbrett, sträck armarna framåt som motvikt.', 'Sätt dig bakåt med knäna i linje med tårna.', 'Gå bara så djupt att ryggen förblir rak.'],
+      note: 'Grundrörelsen för lår och säte.' },
+    { id: 'bw-knee-pushup', name: 'Armhävning på knä', areas: ['chest', 'arms', 'core'], anim: 'knee-pushup',
+      joints: ['axel', 'handled', 'knä'], jointTag: 'Bröst/Axel',
+      primary: ['chest', 'triceps'], secondary: ['frontDelt', 'abs'],
+      cues: ['Knäna i golvet, rak linje från knä till huvud.', 'Armbågarna snett bakåt i ca 45° vinkel.', 'Sänk så långt du orkar behålla formen.'],
+      note: 'Bröst och triceps utan redskap. Lägg något mjukt under knäna.' },
+    { id: 'bw-wall-w', name: 'Stående W-drag', areas: ['back', 'shoulders'], anim: 'standing-w',
+      pauseAt: 'contracted', joints: ['axel'], jointTag: 'Hållning',
+      primary: ['traps', 'rearDelt'], secondary: ['lats', 'abs'],
+      cues: ['Börja med armarna framåt i axelhöjd.', 'Dra armbågarna bakåt och ner till ett W och kläm ihop skulderbladen.', 'Håll hakan lätt indragen och revbenen nere.'],
+      note: 'Aktiverar övre ryggen och öppnar bröstet.' },
+    { id: 'bw-bird-dog', name: 'Fågelhunden (Bird Dog)', areas: ['core', 'back'], anim: 'bird-dog', alternate: true,
+      pauseAt: 'contracted', joints: ['rygg', 'handled', 'knä'], jointTag: 'Bål/Rygg',
+      primary: ['lowerBack', 'glutes'], secondary: ['abs', 'obliques', 'rearDelt'],
+      cues: ['Stå på alla fyra med händerna under axlarna och knäna under höften.', 'Sträck ut ena armen och motsatt ben utan att höften vrider sig.', 'Byt sida varje repetition.'],
+      note: 'Tränar ryggens stabilitet med liten belastning.' },
+    { id: 'bw-dead-bug', name: 'Döda skalbaggen (Dead Bug)', areas: ['core'], anim: 'dead-bug', alternate: true,
+      pauseAt: 'contracted', joints: ['rygg'], jointTag: 'Bål',
+      primary: ['abs', 'obliques'], secondary: ['quads', 'frontDelt'],
+      cues: ['Ligg på rygg med armarna mot taket och knäna över höften.', 'Sträck ut ena armen och motsatt ben, ländryggen kvar mot golvet.', 'Gå bara så långt att ryggen inte lyfter.'],
+      note: 'Bålträning utan sit-ups.' },
+    { id: 'db-curl', name: 'Bicepscurl med hantlar', needs: DB_, areas: ['arms'], anim: 'curl', dumbbells: 'both',
+      pauseAt: 'contracted', joints: ['armbåge'], jointTag: 'Armbåge',
+      primary: ['biceps'], secondary: ['forearm', 'abs'],
+      cues: ['Håll armbågarna stilla intill sidorna.', 'Lyft utan att gunga med överkroppen.', 'Bromsa hela vägen ner.'],
+      note: 'Armstyrka för att bära och lyfta.' },
+    { id: 'db-bent-row', name: 'Framåtlutad hantelrodd', needs: DB_, areas: ['back', 'arms'], anim: 'bent-row', dumbbells: 'both',
+      pauseAt: 'contracted', joints: ['rygg'], jointTag: 'Rygg',
+      primary: ['lats', 'traps'], secondary: ['rearDelt', 'biceps', 'lowerBack', 'hamstrings'],
+      cues: ['Fäll fram från höften med mjuka knän och rak rygg.', 'Dra armbågarna bakåt mot höften.', 'Res dig om ländryggen börjar kännas.'],
+      note: 'Rygg och hållning när du inte har bänk.' },
+    { id: 'db-floor-press', name: 'Hantelpress på golv', needs: DB_, areas: ['chest', 'arms'], anim: 'floor-press', dumbbells: 'both',
+      joints: ['axel'], jointTag: 'Axel',
+      primary: ['chest', 'triceps'], secondary: ['frontDelt', 'forearm'],
+      cues: ['Ligg på rygg med böjda knän, handflatorna mot varandra.', 'Sänk tills överarmarna nuddar golvet.', 'Pressa upp utan att låsa armbågarna.'],
+      note: 'Golvet stoppar rörelsen innan axeln belastas i ytterläge.' }
+  ].map(e => Object.assign({}, base, e));
 
   const byId = id => EXERCISES.find(e => e.id === id);
 
+  /* Varje behov måste uppfyllas av minst ett av de valda redskapen */
+  const available = (ex, equipment) => ex.needs.every(any => any.some(x => equipment.includes(x)));
+
   /*
-   * Välj ersättare: aldrig en övning som redan är i passet eller som gjort ont tidigare i passet.
-   * Ett byte på bänk -> armhävning är tillåtet för att den är en skonsammare variant av samma rörelse;
-   * i övrigt får ersättaren inte belasta någon av samma leder.
+   * Välj ersättare: aldrig en övning som redan är i passet eller som valts bort, och bara med
+   * redskap som finns. Den får inte belasta någon led som gjorde ont. Enda undantaget är den
+   * uttalat skonsammare varianten av samma rörelse (gentler).
    */
-  function findAlternative(currentId, workoutIds, rejectedIds = []) {
+  function findAlternative(currentId, workoutIds, rejectedIds = [], equipment = []) {
     const cur = byId(currentId);
-    const id = (ALTERNATIVES[currentId] || []).find(a => {
-      if (workoutIds.includes(a) || rejectedIds.includes(a)) return false;
-      const alt = byId(a);
-      const gentlerSame = currentId === 'db-bench-press' && a === 'bw-bench-pushup';
-      return gentlerSame || !alt.joints.some(j => cur.joints.includes(j));
-    });
-    if (!id) return null;
-    const alt = byId(id);
-    return { exercise: alt, sameMuscle: alt.primary.some(m => cur.primary.includes(m)) };
+    const score = e => (cur.gentler === e.id ? 8 : 0) + (e.primary.some(m => cur.primary.includes(m)) ? 4 : 0) +
+      (e.areas[0] === cur.areas[0] ? 2 : 0) + (e.cardio ? 0 : 1);
+    const alt = EXERCISES
+      .filter(e => !workoutIds.includes(e.id) && !rejectedIds.includes(e.id) && available(e, equipment))
+      .filter(e => cur.gentler === e.id || !e.joints.some(j => cur.joints.includes(j)))
+      .sort((a, b) => score(b) - score(a))[0];
+    return alt ? { exercise: alt, sameMuscle: alt.primary.some(m => cur.primary.includes(m)) } : null;
   }
 
-  /*
-   * Sätt ihop ett pass med samma antal övningar som önskat, utan de bortvalda. En bortvald ersätts
-   * enligt utbytesreglerna. Räcker de inte fylls det på med övningar som inte belastar någon led
-   * som gjort ont. null = det går inte att sätta ihop ett helt pass.
-   */
-  function buildWorkout(preferredIds, rejectedIds = []) {
-    const ids = preferredIds.map(id => rejectedIds.includes(id) ? null : id);
-    const taken = () => ids.filter(Boolean);
-    preferredIds.forEach((id, i) => {
-      if (ids[i]) return;
-      const found = findAlternative(id, taken(), rejectedIds);
-      if (found) ids[i] = found.exercise.id;
-    });
-    const sore = rejectedIds.flatMap(id => byId(id).joints);
-    ids.forEach((id, i) => {
-      if (id) return;
-      const mode = byId(preferredIds[i]).mode;
-      const spare = EXERCISES
-        .filter(e => !taken().includes(e.id) && !rejectedIds.includes(e.id) && !e.joints.some(j => sore.includes(j)))
-        .sort((a, b) => (b.mode === mode) - (a.mode === mode))[0];
-      if (spare) ids[i] = spare.id;
-    });
-    return ids.every(Boolean) ? ids : null;
-  }
-
-  const api = { EXERCISES, MUSCLE_LABELS, ALTERNATIVES, byId, findAlternative, buildWorkout };
+  const api = { EXERCISES, MUSCLE_LABELS, byId, available, findAlternative };
   if (typeof module !== 'undefined') module.exports = api;
   root.DB = api;
 })(typeof window !== 'undefined' ? window : globalThis);
